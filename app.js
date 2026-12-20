@@ -115,7 +115,7 @@ const admin = () => `
   </div>
   <div class="admin-chart glass" id="admin-chart"><div class="admin-chart-bars"></div></div>
   <div class="admin-grid">
-    <section class="glass"><h3>${T("admin_pages")}</h3><ol id="admin-pages"></ol></section>
+    <section class="glass admin-pages-card"><h3>${T("admin_pages")}</h3><ol id="admin-pages"></ol></section>
     <section class="glass"><h3>${T("admin_sources")}</h3><ol id="admin-sources"></ol></section>
   </div>
 </section>`;
