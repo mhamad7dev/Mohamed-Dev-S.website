@@ -41,7 +41,7 @@ const SITE = {
   name: "Mohamed Adel",
   role: "Front-end Developer & Designer",
   bio: {
-    ar: "بصمّم وبطوّر مواقع جذابة بتتجاوب مع كل أنواع الشاشات. عم تعلّم الباك إند باستمرار (APIs وربط المواقع بقواعد البيانات)، وخطتي الجاية تصميم برامج أندرويد متكاملة.",
+    ar: "بصمّم وبطوّر مواقع جذابة بتتجاوب مع كل أنواع الشاشات. عم إتعلّم الباك إند باستمرار (APIs وربط المواقع بقواعد البيانات)، وخطتي الجاية تصميم برامج أندرويد متكاملة.",
     en: "I design and build attractive websites that adapt to every screen size. I'm continuously learning back-end (APIs and connecting sites to databases), and my next goal is building complete Android apps."
   },
   photo: "assets/me.webp",
