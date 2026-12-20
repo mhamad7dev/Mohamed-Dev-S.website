@@ -696,7 +696,7 @@ async function loadAdminStats(key) {
 
     const pages = (hits.hits || []).slice(0, 8);
     $("#admin-pages").innerHTML = pages.length ? pages.map(item =>
-      `<li><span>${esc(item.title || item.path || "/")}</span><b>${item.count || 0}</b></li>`
+      `<li><span>${esc(item.path || item.title || "/")}</span><b>${item.count || 0}</b></li>`
     ).join("") : `<li><span>${lang === "ar" ? "لا توجد بيانات بعد" : "No data yet"}</span><b>0</b></li>`;
 
     const sourceMap = new Map();
