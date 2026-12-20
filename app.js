@@ -76,6 +76,128 @@ const latest = () => {
 <div class="btns"><a class="btn" href="#learn/${t.id}">${T("start")}</a>${mediaLinks(t, "btn ghost")}</div></div></section>`;
 };
 const quiz = t => t.quiz ? `<div class="quiz glass"><b>${T("quiz")}</b>${t.quiz.map((item, i) => `<div class="qz" data-a="${item.a}"><p>${i + 1}. ${L(item.q)}</p><div class="qo">${L(item.o).map((option, j) => `<button type="button" class="qb" data-j="${j}">${esc(option)}</button>`).join("")}</div></div>`).join("")}<p class="qs" aria-live="polite"></p></div>` : "";
+const dailyQuizEngine = (() => {
+  const storageKey = "daily-quiz";
+  const pool = TUTORIALS.flatMap(t => (t.quiz || []).map((question, index) => ({
+    id: `${t.id}:${index}`,
+    question
+  })));
+  const questionById = new Map(pool.map(item => [item.id, item]));
+  const today = () => {
+    const date = new Date();
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  };
+  const makeRecord = date => {
+    let seed = 2166136261;
+    for (const char of date) seed = Math.imul(seed ^ char.charCodeAt(0), 16777619);
+    const random = () => {
+      seed += 0x6D2B79F5;
+      let value = seed;
+      value = Math.imul(value ^ (value >>> 15), value | 1);
+      value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+      return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+    };
+    const shuffled = pool.slice();
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    const ids = shuffled.slice(0, Math.min(5, shuffled.length)).map(item => item.id);
+    return { date, ids, answers: ids.map(() => null), score: null };
+  };
+  let storageAvailable = true;
+  let record;
+  const persist = () => {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(record));
+    } catch (error) {
+      storageAvailable = false;
+    }
+  };
+  const get = () => {
+    const date = today();
+    if (record && record.date === date) {
+      return { record, questions: record.ids.map(id => questionById.get(id)), storageAvailable };
+    }
+
+    let saved;
+    try {
+      const raw = localStorage.getItem(storageKey);
+      if (raw) {
+        try { saved = JSON.parse(raw); } catch (error) {}
+      }
+    } catch (error) {
+      storageAvailable = false;
+    }
+    const validIds = saved && saved.date === date && Array.isArray(saved.ids) &&
+      saved.ids.length === Math.min(5, pool.length) &&
+      new Set(saved.ids).size === saved.ids.length &&
+      saved.ids.every(id => questionById.has(id));
+    if (validIds) {
+      const savedAnswers = Array.isArray(saved.answers) && saved.answers.length === saved.ids.length
+        ? saved.answers
+        : saved.ids.map(() => null);
+      record = {
+        date,
+        ids: saved.ids,
+        answers: savedAnswers.map((answer, index) => {
+          const optionCount = L(questionById.get(saved.ids[index]).question.o).length;
+          return Number.isInteger(answer) && answer >= 0 && answer < optionCount ? answer : null;
+        })
+      };
+      const complete = record.answers.every(answer => answer !== null);
+      record.score = complete
+        ? record.answers.reduce((score, answer, index) => score + (answer === questionById.get(record.ids[index]).question.a ? 1 : 0), 0)
+        : null;
+    } else {
+      record = makeRecord(date);
+      persist();
+    }
+    return { record, questions: record.ids.map(id => questionById.get(id)), storageAvailable };
+  };
+  const answer = (index, choice) => {
+    const state = get();
+    if (!Number.isInteger(index) || index < 0 || index >= state.questions.length ||
+        !Number.isInteger(choice) || choice < 0 ||
+        choice >= L(state.questions[index].question.o).length ||
+        state.record.answers[index] !== null) return state;
+    state.record.answers[index] = choice;
+    const complete = state.record.answers.every(value => value !== null);
+    state.record.score = complete
+      ? state.record.answers.reduce((score, value, i) => score + (value === state.questions[i].question.a ? 1 : 0), 0)
+      : null;
+    persist();
+    return { ...state, storageAvailable };
+  };
+  return { get, answer };
+})();
+const dailyQuizCard = () => `<section class="view"><a class="daily-cta glass" href="#daily"><b>${T("daily_title")}</b><small>${T("daily_desc")}</small><span class="btn">${T("daily_start")}</span></a></section>`;
+const dailyQuizView = () => {
+  const { record, questions, storageAvailable } = dailyQuizEngine.get();
+  const [year, month, day] = record.date.split("-").map(Number);
+  const dateLabel = new Intl.DateTimeFormat(lang === "ar" ? "ar" : "en", { dateStyle: "full" }).format(new Date(year, month - 1, day));
+  const complete = record.score !== null;
+  return `<section class="view daily-quiz">
+    <h2>${T("daily_title")}</h2>
+    <p class="mu">${T("daily_desc")}</p>
+    <time class="daily-date glass" datetime="${record.date}">${dateLabel}</time>
+    <div class="quiz glass">
+      ${questions.map((item, index) => {
+        const answer = record.answers[index];
+        const options = L(item.question.o);
+        return `<div class="qz daily-qz${answer !== null ? " done" : ""}" data-index="${index}">
+          <p>${index + 1}. ${L(item.question.q)}</p>
+          <div class="qo">${options.map((option, choice) => {
+            const classes = answer === choice ? (answer === item.question.a ? "ok" : "bad") : (answer !== null && choice === item.question.a ? "ok" : "");
+            return `<button type="button" class="qb${classes ? ` ${classes}` : ""}" data-j="${choice}"${answer !== null ? " disabled" : ""}>${esc(option)}</button>`;
+          }).join("")}</div>
+        </div>`;
+      }).join("")}
+      <p class="qs daily-score" aria-live="polite">${complete ? `${T("score")} ${record.score}/${questions.length}` : T("daily_progress")}</p>
+      <p class="daily-storage mu" role="status"${storageAvailable ? " hidden" : ""}>${T("daily_storage_error")}</p>
+    </div>
+  </section>`;
+};
 const rmState = () => {
   try {
     const saved = JSON.parse(localStorage.getItem("roadmap-progress") || "[]");
@@ -126,7 +248,7 @@ const tnav = t => {
   const a = (x, k) => x ? `<a class="tnav glass ${k}" href="#learn/${x.id}"><small>${T(k)}</small><b>${L(x.title)}</b></a>` : "<span></span>";
   return `<div class="tnavs">${a(p, "prev")}${a(n, "next")}</div>`;
 };
-const cats = () => [...new Set(TUTORIALS.map(t => t.cat).filter(Boolean))];
+const cats = () => [...new Set(["CSS", "JavaScript", "HTML", "Git & GitHub", ...TUTORIALS.map(t => t.cat).filter(Boolean)])];
 const list = () => {
   const r = TUTORIALS.filter(t => (!cat || t.cat === cat) && JSON.stringify([t.title, t.desc, t.cat]).toLowerCase().includes(q.trim().toLowerCase()));
   return r.length ? r.map(t => `<a class="card tut" href="#learn/${t.id}"><span class="th"><b>${L(t.title)}</b>${t.isNew ? `<em class="new">${T("new")}</em>` : ""}</span><small>${L(t.desc)}</small>${t.cat ? `<span class="tag">${t.cat}</span>` : ""}</a>`).join("") : `<p class="mu">${T("none")}</p>`;
@@ -166,6 +288,7 @@ const tutorial = t => `
 </section>`;
 
 const views = {
+  daily: dailyQuizView,
   home: () => `
 <section class="hero">
   <div class="avatar"><img src="${SITE.photo}" alt="${SITE.name}"></div>
@@ -178,6 +301,7 @@ const views = {
   </div>
   <div class="soc"><a class="glass" href="${SITE.instagram}" target="_blank" rel="noopener">${IC.ig}Instagram</a><a class="glass" href="${SITE.github}" target="_blank" rel="noopener">${IC.gh}GitHub</a><a class="glass" href="#contact">${IC.chat}${T("contact_btn")}</a></div>
 </section>
+${dailyQuizCard()}
 ${latest()}
 ${rmCta()}
 <section class="view"><h2>${T("projects")}</h2>${swipe()}</section>
@@ -198,7 +322,7 @@ function setLang(l) {
   root.lang = l;
   root.dir = l === "ar" ? "rtl" : "ltr";
   $("#lang").textContent = l === "ar" ? "EN" : "ع";
-  $("#nav").innerHTML = ["home", "projects", "learn", "roadmap", "contact"].map(k => `<a href="#${k}">${T("nav_" + k)}</a>`).join("") + accRow() + installRow();
+  $("#nav").innerHTML = ["home", "projects", "learn", "daily", "roadmap", "contact"].map(k => `<a href="#${k}">${T("nav_" + k)}</a>`).join("") + accRow() + installRow();
 }
 
 function copyText(txt, btn, back = T("copy")) {
@@ -488,6 +612,30 @@ function initTutorial(t) {
   };
 }
 
+function initDailyQuiz() {
+  const daily = $(".daily-quiz");
+  if (!daily) return;
+  daily.addEventListener("click", event => {
+    const button = event.target.closest(".daily-qz .qb");
+    if (!button || button.disabled) return;
+    const questionElement = button.closest(".daily-qz");
+    const index = Number(questionElement.dataset.index);
+    const state = dailyQuizEngine.answer(index, Number(button.dataset.j));
+    const correctAnswer = state.questions[index].question.a;
+    questionElement.classList.add("done");
+    questionElement.querySelectorAll(".qb").forEach(option => {
+      const choice = Number(option.dataset.j);
+      option.disabled = true;
+      if (choice === Number(button.dataset.j)) option.classList.add(choice === correctAnswer ? "ok" : "bad");
+      else if (choice === correctAnswer) option.classList.add("ok");
+    });
+    $(".daily-score").textContent = state.record.score === null
+      ? T("daily_progress")
+      : `${T("score")} ${state.record.score}/${state.questions.length}`;
+    $(".daily-storage").hidden = state.storageAvailable;
+  });
+}
+
 let nameT;
 function initName() {
   clearInterval(nameT);
@@ -586,6 +734,7 @@ function render() {
   prog.style.opacity = t ? 1 : 0;
   updProg();
   if (t) initTutorial(t);
+  if (p === "daily") initDailyQuiz();
   if (p === "admin") initAdmin();
   initLearn();
   initName();

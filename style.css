@@ -1686,10 +1686,44 @@ nav.glass {
   color: var(--ac);
   font-weight: 700;
 }
+.daily-cta {
+  display: grid;
+  gap: 8px;
+  padding: 18px 20px;
+  border-radius: 20px;
+  margin: 2px 0 18px;
+  color: var(--tx);
+  text-decoration: none;
+}
+.daily-cta small {
+  color: var(--mu);
+}
+.daily-cta .btn {
+  justify-self: start;
+  margin-top: 4px;
+}
+.daily-quiz > .mu {
+  margin-bottom: 12px;
+}
+.daily-date {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 99px;
+  color: var(--ac2);
+}
+.daily-qz.done .qb {
+  cursor: default;
+}
+.daily-storage {
+  color: #d9776a;
+}
 
 /* خارطة الطريق */
 nav.open a:nth-child(5) {
   animation-delay: 0.2s;
+}
+nav.open a:nth-child(6) {
+  animation-delay: 0.25s;
 }
 .rmcta {
   display: block;

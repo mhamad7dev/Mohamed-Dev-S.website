@@ -1,6 +1,6 @@
 const UI = {
   ar: {
-    nav_home: "الرئيسية", nav_projects: "مشاريعي", nav_learn: "شروحات برمجية", nav_roadmap: "ابدأ من وين؟",
+    nav_home: "الرئيسية", nav_projects: "مشاريعي", nav_learn: "شروحات برمجية", nav_roadmap: "ابدأ من وين؟", nav_daily: "اختبار اليوم",
     projects: "مشاريعي", see: "شوف مشاريعي", learn: "شروحات برمجية",
     open: "فتح المشروع", code: "الكود على GitHub", nolive: "بدون رابط مباشر",
     hint: "اسحب يمين لعرض باقي المشاريع", back: "العودة إلى الشروحات",
@@ -8,6 +8,8 @@ const UI = {
     nav_contact: "تواصل معي", contact: "تواصل معي", contact_btn: "تواصل معي",
     share_card: "شارك الشرح كصورة", share_card_title: "شارك بطاقة الشرح",
     post: "شوف البوست", color: "اللون", quiz: "اختبر نفسك", score: "نتيجتك:",
+    daily_title: "اختبار اليوم", daily_desc: "أسئلة جديدة كل يوم، وإجاباتك ونتيجتك محفوظة لليوم.",
+    daily_start: "ابدأ اختبار اليوم", daily_progress: "جاوب على كل الأسئلة لتشوف نتيجتك.", daily_storage_error: "التخزين المحلي غير متاح؛ لن تُحفظ إجاباتك بعد إغلاق الصفحة.",
     rm_t: "ابدأ من وين؟", rm_sub: "خارطة طريق للمبتدئين خطوة خطوة. علّم اللي خلصتو وتابع تقدمك.",
     rm_cta: "خارطة Front-end تعلّم خطوة بخطوة مع نشر أعمالك للعالم", rm_soon: "قريباً",
     rm_done: "خلصت الخطوة", rm_undo: "تم ✓", rm_prog: "تقدمك",
@@ -16,7 +18,7 @@ const UI = {
     contact_sub: "عندك فكرة مشروع أو عم تواجه مشكلة بمشروعك ؟ تواصل معي لنشتغل على مشروعك سوا ونحول فكرتك لموقع جذاب للأنظار. هدول روابطي:"
   },
   en: {
-    nav_home: "Home", nav_projects: "Projects", nav_learn: "Coding tutorials", nav_roadmap: "Where to start?",
+    nav_home: "Home", nav_projects: "Projects", nav_learn: "Coding tutorials", nav_roadmap: "Where to start?", nav_daily: "Daily quiz",
     projects: "My projects", see: "View my projects", learn: "Coding tutorials",
     open: "Open project", code: "Code on GitHub", nolive: "No live link",
     hint: "Swipe to see more projects", back: "Back to tutorials",
@@ -24,6 +26,8 @@ const UI = {
     nav_contact: "Contact", contact: "Contact me", contact_btn: "Contact me",
     share_card: "Share tutorial as image", share_card_title: "Share tutorial card",
     post: "View post", color: "Accent", quiz: "Test yourself", score: "Your score:",
+    daily_title: "Daily quiz", daily_desc: "Fresh questions every day. Your answers and score stay saved for today.",
+    daily_start: "Start today's quiz", daily_progress: "Answer every question to see your score.", daily_storage_error: "Local storage is unavailable; your answers will not be saved after closing the page.",
     rm_t: "Where do I start?", rm_sub: "A step-by-step roadmap for beginners. Mark completed steps and track your progress.",
     rm_cta: "A front-end roadmap: learn step by step and publish your work for the world.", rm_soon: "Coming soon",
     rm_done: "Mark as done", rm_undo: "Done ✓", rm_prog: "Your progress",
