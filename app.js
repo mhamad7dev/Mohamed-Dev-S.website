@@ -912,6 +912,12 @@ $("#lang").onclick = () => {
   render();
 };
 $("#menu").onclick = () => $("#nav").classList.toggle("open");
+document.addEventListener("click", event => {
+  const nav = $("#nav"), menu = $("#menu");
+  if (nav.classList.contains("open") && !nav.contains(event.target) && !menu.contains(event.target)) {
+    nav.classList.remove("open");
+  }
+});
 $("#nav").onclick = async e => {
   const installButton = e.target.closest("#inst");
   if (installButton) {

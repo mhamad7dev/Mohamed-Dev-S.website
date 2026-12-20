@@ -1,5 +1,5 @@
 // خدمة العمل بدون إنترنت: بتجرّب الشبكة أول (فالتعديلات بتبين فوراً) وإذا ما في إنترنت بتستعمل النسخة المحفوظة
-const V = "ma-v31";
+const V = "ma-v32";
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => c.addAll([
     "./",
