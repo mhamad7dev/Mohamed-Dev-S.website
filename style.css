@@ -1107,6 +1107,23 @@ nav.open a:nth-child(4) {
   color: transparent;
   -webkit-text-fill-color: transparent;
 }
+.nm.decode .ch {
+  position: relative;
+  background: none;
+}
+.nm.decode .ch::after {
+  content: attr(data-scramble);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--ac);
+  font-family: monospace;
+  font-size: 0.9em;
+  font-weight: 700;
+  -webkit-text-fill-color: var(--ac);
+  text-shadow: 0 0 10px var(--ac);
+}
 .nm .ch.on {
   background: none;
   -webkit-text-stroke: 1.5px var(--ac);

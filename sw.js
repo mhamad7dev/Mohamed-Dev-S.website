@@ -1,5 +1,5 @@
 // خدمة العمل بدون إنترنت: بتخدم الملفات المحفوظة فوراً وبتجيب الغير محفوظة من الشبكة.
-const V = "ma-v37";
+const V = "ma-v40";
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => c.addAll([
     "./",

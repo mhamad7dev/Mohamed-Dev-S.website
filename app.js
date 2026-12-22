@@ -620,9 +620,11 @@ function initDailyQuiz() {
   });
 }
 
-let nameT;
+let nameT, nameStart, nameFrame;
 function initName() {
   clearInterval(nameT);
+  clearTimeout(nameStart);
+  cancelAnimationFrame(nameFrame);
   const h = $(".nm");
   if (!h) return;
   const chars = [...h.querySelectorAll(".ch")], box = h.querySelector(".nm-box");
@@ -649,10 +651,42 @@ function initName() {
     h.classList.remove("run"); chars.forEach(x => x.classList.remove("on"));
     busy = false;
   };
-  setTimeout(sweep, 1100);
-  nameT = setInterval(sweep, 7000);
-  h.addEventListener("touchstart", sweep, { passive: true });
-  h.addEventListener("mouseenter", sweep);
+  const startSweep = () => {
+    if (!document.body.contains(h)) return;
+    metrics();
+    nameStart = setTimeout(sweep, 260);
+    nameT = setInterval(sweep, 7000);
+    h.addEventListener("touchstart", sweep, { passive: true });
+    h.addEventListener("mouseenter", sweep);
+  };
+  h.classList.add("decode");
+  const symbols = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!<>-_\\/[]{}=+*^?#";
+  const charDelay = 65, resolveAfter = 650;
+  const started = performance.now();
+  const decode = now => {
+    if (!document.body.contains(h)) {
+      h.classList.remove("decode");
+      chars.forEach(char => delete char.dataset.scramble);
+      return;
+    }
+    let complete = true;
+    chars.forEach((char, i) => {
+      if (now - started - i * charDelay >= resolveAfter) {
+        char.dataset.scramble = char.textContent;
+      } else {
+        char.dataset.scramble = symbols[Math.floor(Math.random() * symbols.length)];
+        complete = false;
+      }
+    });
+    if (complete) {
+      h.classList.remove("decode");
+      chars.forEach(char => delete char.dataset.scramble);
+      startSweep();
+      return;
+    }
+    nameFrame = requestAnimationFrame(decode);
+  };
+  nameFrame = requestAnimationFrame(decode);
 }
 
 // بحث وفلترة الشروحات
