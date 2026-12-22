@@ -3,6 +3,10 @@ const app = $("#app"), root = document.documentElement;
 let lang = "ar";
 let q = "", cat = "";
 let deferredInstallPrompt = null;
+let splashReady = Promise.resolve();
+try { localStorage.removeItem("ma-goat-api-key"); } catch (error) {
+  console.warn("Could not remove the retired GoatCounter API key from local storage.", error);
+}
 try { lang = localStorage.getItem("lang") || "ar"; } catch (e) {}
 
 const L = x => (x && !Array.isArray(x) && typeof x === "object") ? x[lang] : x;
@@ -217,30 +221,6 @@ const roadmap = () => {
 <div class="rmbar glass"><span>${T("rm_prog")}</span><div class="rmtrack"><i style="width:${done.length / ROADMAP.length * 100}%"></i></div><b>${done.length}/${ROADMAP.length}</b></div>
 <div class="rm">${ROADMAP.map((step, i) => roadmapStep(step, i, done.includes(step.cat))).join("")}</div></section>`;
 };
-const admin = () => `
-<section class="view admin-view">
-  <h2>${T("admin_title")}</h2>
-  <form id="admin-key-form" class="admin-key glass">
-    <label for="admin-key">${T("admin_key")}</label>
-    <input id="admin-key" type="password" autocomplete="off" spellcheck="false">
-    <div class="admin-actions">
-      <button class="btn" type="submit">${T("admin_save")}</button>
-      <button class="btn ghost" id="admin-remove" type="button">${T("admin_remove")}</button>
-      <button class="btn ghost" id="admin-refresh" type="button">${T("admin_refresh")}</button>
-    </div>
-  </form>
-  <p class="admin-status mu" id="admin-status" aria-live="polite"></p>
-  <div class="admin-cards">
-    <article class="glass"><span>${T("admin_today")}</span><b id="admin-today">—</b></article>
-    <article class="glass"><span>${T("admin_week")}</span><b id="admin-week">—</b></article>
-    <article class="glass"><span>${T("admin_month")}</span><b id="admin-month">—</b></article>
-  </div>
-  <div class="admin-chart glass" id="admin-chart"><div class="admin-chart-bars"></div></div>
-  <div class="admin-grid">
-    <section class="glass admin-pages-card"><h3>${T("admin_pages")}</h3><ol id="admin-pages"></ol></section>
-    <section class="glass"><h3>${T("admin_sources")}</h3><ol id="admin-sources"></ol></section>
-  </div>
-</section>`;
 const channel = () => `<section class="view"><div class="chan"><span class="ico">${IC.tg}</span><div class="tx"><b>${T("chan_t")}</b><small>${T("chan_s")}</small></div><a class="btn" href="${SITE.telegram}" target="_blank" rel="noopener">${T("chan_b")}</a></div></section>`;
 const tnav = t => {
   const i = TUTORIALS.indexOf(t), p = TUTORIALS[i - 1], n = TUTORIALS[i + 1];
@@ -279,7 +259,7 @@ const tutorial = t => `
   <div class="acts">${mediaLinks(t)}<button class="btn ghost" id="share">${T("share")}</button><button class="btn ghost" id="share-card">${T("share_card")}</button></div>
   ${t.asyncDemo ? asyncAwaitDemo(t) : t.demo || ""}
   ${t.controls ? `<div class="play glass"><b>${T("try")}</b>${t.controls.map(c => `<label><span>${L(c.label)}</span><input type="range" id="c-${c.id}" min="${c.min}" max="${c.max}" value="${c.value}"><output id="v-${c.id}"></output></label>`).join("")}</div>` : ""}
-  ${t.img ? `<img class="tut-img" src="${t.img}" alt="${L(t.title)}">` : ""}
+  ${t.img ? `<img class="tut-img" src="${t.img}" alt="${L(t.title)}" loading="lazy" decoding="async">` : ""}
   <ol>${L(t.steps).map(s => `<li>${s}</li>`).join("")}</ol>
   <div class="code"><button class="copy glass" id="copy">${T("copy")}</button><pre><code id="code">${esc(t.code)}</code></pre></div>
   ${quiz(t)}
@@ -291,7 +271,7 @@ const views = {
   daily: dailyQuizView,
   home: () => `
 <section class="hero">
-  <div class="avatar"><img src="${SITE.photo}" alt="${SITE.name}"></div>
+  <div class="avatar"><img src="${SITE.photo}" alt="${SITE.name}" fetchpriority="high" decoding="async"></div>
   <h1 class="nm" aria-label="${SITE.name}"><span class="nm-t" aria-hidden="true">${[...SITE.name].map((ch, i) => ch === " " ? '<span class="sp"> </span>' : `<span class="ch" style="--k:${i}">${ch}</span>`).join("")}</span><span class="nm-box" aria-hidden="true"><i></i><i></i><i></i><i></i></span></h1>
   <p class="role">${SITE.role}</p>
   <p class="bio">${L(SITE.bio)}</p>
@@ -300,6 +280,11 @@ const views = {
     <a class="btn ghost" href="#learn">${T("learn")}</a>
   </div>
   <div class="soc"><a class="glass" href="${SITE.instagram}" target="_blank" rel="noopener">${IC.ig}Instagram</a><a class="glass" href="${SITE.github}" target="_blank" rel="noopener">${IC.gh}GitHub</a><a class="glass" href="#contact">${IC.chat}${T("contact_btn")}</a></div>
+  <div class="visitor-counter glass" role="group" aria-label="${T("visitor_count")}">
+    <span>${T("visitor_count")}</span>
+    <strong id="site-visit-count">—</strong>
+    <small class="mu" id="visitor-count-status" aria-live="polite">${T("visitor_count_loading")}</small>
+  </div>
 </section>
 ${dailyQuizCard()}
 ${latest()}
@@ -313,8 +298,7 @@ ${channel()}`,
 <input class="search glass" id="q" type="search" placeholder="${T("search")}" value="${esc(q)}">
 ${cats().length > 1 ? `<div class="chips">${chips()}</div>` : ""}
 <div class="tl">${list()}</div>${suggest()}</section>`,
-  roadmap,
-  admin
+  roadmap
 };
 
 function setLang(l) {
@@ -686,21 +670,23 @@ function initLearn() {
 
 // ظهور العناصر واحد ورا التاني (بيشتغل لما العنصر يدخل الشاشة)
 const io = new IntersectionObserver(es => {
-  es.filter(e => e.isIntersecting).forEach((e, j) => {
-    e.target.style.setProperty("--dl", j * 85 + "ms");
+  es.filter(e => e.isIntersecting).forEach(e => {
     e.target.classList.add("in");
     io.unobserve(e.target);
   });
-}, { threshold: 0.05 });
+}, { threshold: 0.08 });
 
 function reveal() {
   io.disconnect();
-  document.querySelectorAll(".hero, .view, .cl-list, .swipe, .soc, .tl").forEach(g =>
+  document.querySelectorAll(".hero, .view, .cl-list, .swipe, .soc, .tl").forEach(g => {
+    let order = 0;
     [...g.children].forEach(el => {
-      if (el.matches(".car, .soc, .cl-list, .swipe, .tl")) return;
+      if (el.matches(".car, .soc, .cl-list, .swipe, .tl, .visitor-counter")) return;
       el.classList.add("rv");
-      io.observe(el);
-    }));
+      el.style.setProperty("--dl", Math.min(order++, 5) * 100 + "ms");
+      if (!el.classList.contains("in")) io.observe(el);
+    });
+  });
 }
 
 // شريط تقدم القراءة بصفحات الشروحات
@@ -727,7 +713,9 @@ app.addEventListener("click", e => {
 });
 
 function render() {
-  const [p, id] = (location.hash.slice(1) || "home").split("/");
+  const [requestedPage, id] = (location.hash.slice(1) || "home").split("/");
+  if (requestedPage === "admin") history.replaceState(null, "", `${location.pathname}${location.search}#home`);
+  const p = requestedPage === "admin" ? "home" : requestedPage;
   const t = p === "learn" && TUTORIALS.find(x => x.id === id);
   app.innerHTML = t ? tutorial(t) : (views[p] || views.home)();
   reveal();
@@ -735,7 +723,7 @@ function render() {
   updProg();
   if (t) initTutorial(t);
   if (p === "daily") initDailyQuiz();
-  if (p === "admin") initAdmin();
+  if (p === "home") loadVisitorCount();
   initLearn();
   initName();
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.hash === "#" + p));
@@ -775,117 +763,50 @@ function initStats() {
   }
 }
 
-function goatDateRange(days) {
-  const end = new Date();
-  end.setMinutes(0, 0, 0);
-  const start = new Date(end);
-  start.setUTCDate(start.getUTCDate() - days);
-  return `start=${encodeURIComponent(start.toISOString())}&end=${encodeURIComponent(end.toISOString())}`;
-}
-
-async function goatApi(path, key) {
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const response = await fetch(`https://${SITE.stats}.goatcounter.com${path}`, {
-      headers: {
-        "Authorization": `Bearer ${key}`,
-        "Content-Type": "application/json"
-      }
-    });
-    if (response.ok) return response.json();
-    if (response.status === 429 && attempt === 0) {
-      await new Promise(resolve => setTimeout(resolve, 900));
-      continue;
-    }
-    let message = T("admin_error");
-    try {
-      const body = await response.json();
-      message = body.error || body.Error || message;
-    } catch (error) {}
-    throw new Error(message);
+function animateVisitorCount(element, target) {
+  const format = new Intl.NumberFormat(lang === "ar" ? "ar" : "en");
+  if (target === 0 || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    element.textContent = format.format(target);
+    return;
   }
+  element.textContent = format.format(0);
+  const duration = 1800;
+  let start;
+  const frame = now => {
+    if (!element.isConnected) return;
+    if (start === undefined) start = now;
+    const progress = Math.min((now - start) / duration, 1);
+    const eased = progress < 0.5
+      ? 4 * progress * progress * progress
+      : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+    element.textContent = format.format(Math.round(target * eased));
+    if (progress < 1) requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
 }
 
-function sourceLabel(name) {
-  const value = String(name || "").toLowerCase();
-  if (!value) return lang === "ar" ? "دخول مباشر" : "Direct";
-  if (value.includes("instagram")) return "Instagram";
-  if (value.includes("telegram") || value.includes("t.me")) return "Telegram";
-  if (value.includes("google") || value.includes("bing") || value.includes("duckduckgo")) return lang === "ar" ? "محرك بحث" : "Search";
-  if (value.includes("github")) return "GitHub";
-  return name;
-}
-
-async function loadAdminStats(key) {
-  const status = $("#admin-status");
-  const range = goatDateRange(30);
-  status.textContent = lang === "ar" ? "جارٍ تحميل الإحصاءات..." : "Loading analytics...";
+async function loadVisitorCount() {
+  const counter = $("#site-visit-count");
+  const status = $("#visitor-count-status");
+  if (!counter || !status) return;
   try {
-    const total = await goatApi(`/api/v0/stats/total?${range}`, key);
-    await new Promise(resolve => setTimeout(resolve, 300));
-    const hits = await goatApi(`/api/v0/stats/hits?${range}&limit=100&group=day`, key);
-    await new Promise(resolve => setTimeout(resolve, 300));
-    const refs = await goatApi(`/api/v0/stats/toprefs?${range}&limit=100`, key);
-    const daily = (total.stats || []).filter(item => item.day).slice(-30);
-    const todayKey = new Date().toISOString().slice(0, 10);
-    const todayRow = daily.find(item => item.day === todayKey);
-    const today = todayRow ? (todayRow.daily ?? 0) : (daily[daily.length - 1]?.daily ?? 0);
-    const week = daily.slice(-7).reduce((sum, item) => sum + (item.daily || 0), 0);
-    const month = daily.reduce((sum, item) => sum + (item.daily || 0), 0);
-    $("#admin-today").textContent = String(today);
-    $("#admin-week").textContent = String(week);
-    $("#admin-month").textContent = String(month);
-
-    const chart = $("#admin-chart");
-    const max = Math.max(1, ...daily.map(item => item.daily || 0));
-    chart.innerHTML = `<div class="admin-chart-bars">${daily.map(item => {
-      const height = Math.max(4, Math.round(((item.daily || 0) / max) * 100));
-      const label = item.day ? item.day.slice(5) : "";
-      return `<span title="${label}: ${item.daily || 0}" style="height:${height}%"><i>${item.daily || 0}</i><small>${label}</small></span>`;
-    }).join("")}</div>`;
-
-    const pages = (hits.hits || []).slice(0, 8);
-    $("#admin-pages").innerHTML = pages.length ? pages.map(item =>
-      `<li><span>${esc(item.path || item.title || "/")}</span><b>${item.count || 0}</b></li>`
-    ).join("") : `<li><span>${lang === "ar" ? "لا توجد بيانات بعد" : "No data yet"}</span><b>0</b></li>`;
-
-    const sourceMap = new Map();
-    (refs.stats || []).forEach(item => {
-      const label = sourceLabel(item.name);
-      sourceMap.set(label, (sourceMap.get(label) || 0) + (item.count || 0));
-    });
-    const sources = [...sourceMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
-    $("#admin-sources").innerHTML = sources.length ? sources.map(([name, count]) =>
-      `<li><span>${esc(name)}</span><b>${count}</b></li>`
-    ).join("") : `<li><span>${lang === "ar" ? "لا توجد مصادر بعد" : "No sources yet"}</span><b>0</b></li>`;
-    status.textContent = lang === "ar" ? "تم تحديث الإحصاءات من GoatCounter" : "Analytics updated from GoatCounter";
+    const response = await fetch(`https://${SITE.stats}.goatcounter.com/counter/TOTAL.json`);
+    if (!response.ok) throw new Error(`GoatCounter returned ${response.status}`);
+    const data = await response.json();
+    const digits = String(data.count).replace(/[٠-٩]/g, digit => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
+      .replace(/[۰-۹]/g, digit => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
+      .replace(/\D/g, "");
+    const count = Number(digits);
+    if (!digits || !Number.isSafeInteger(count)) throw new Error("GoatCounter returned an invalid total");
+    await splashReady;
+    if (!counter.isConnected) return;
+    animateVisitorCount(counter, count);
+    status.textContent = "";
   } catch (error) {
-    status.textContent = error.message || T("admin_error");
+    if (!counter.isConnected) return;
+    status.textContent = T("visitor_count_error");
+    console.error("Could not load the GoatCounter visitor count.", error);
   }
-}
-
-function initAdmin() {
-  const form = $("#admin-key-form");
-  if (!form) return;
-  let key = "";
-  try { key = localStorage.getItem("ma-goat-api-key") || ""; } catch (error) {}
-  $("#admin-key").value = key;
-  form.onsubmit = event => {
-    event.preventDefault();
-    key = $("#admin-key").value.trim();
-    if (!key) return;
-    try { localStorage.setItem("ma-goat-api-key", key); } catch (error) {}
-    loadAdminStats(key);
-  };
-  $("#admin-remove").onclick = () => {
-    try { localStorage.removeItem("ma-goat-api-key"); } catch (error) {}
-    $("#admin-key").value = "";
-    $("#admin-status").textContent = lang === "ar" ? "تم حذف المفتاح من هذا المتصفح" : "Key removed from this browser";
-  };
-  $("#admin-refresh").onclick = () => {
-    key = $("#admin-key").value.trim();
-    if (key) loadAdminStats(key);
-  };
-  if (key) loadAdminStats(key);
 }
 
 try { root.dataset.theme = localStorage.getItem("theme") || "dark"; } catch (e) { root.dataset.theme = "dark"; }
@@ -987,9 +908,11 @@ lb.onclick = closeLb;
 
 const pv = document.createElement("div");
 pv.className = "pv";
-pv.innerHTML = '<div class="pvf glass"><div class="pvh"><b></b><a target="_blank" rel="noopener"></a><button class="glass" aria-label="close">✕</button></div><iframe title="preview" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe></div>';
+pv.innerHTML = '<div class="pvf glass"><div class="pvh"><b></b><a target="_blank" rel="noopener"></a><button class="glass" aria-label="close">✕</button></div><div class="pv-loading" role="status" aria-live="polite"><i class="pv-spinner"></i><span></span></div><iframe title="preview" allow="geolocation" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe></div>';
 document.body.appendChild(pv);
-const closePv = () => { pv.classList.remove("show"); pv.querySelector("iframe").src = "about:blank"; document.body.style.overflow = ""; };
+const pvFrame = pv.querySelector("iframe");
+pvFrame.addEventListener("load", () => pv.classList.remove("loading"));
+const closePv = () => { pv.classList.remove("show", "loading"); pvFrame.src = "about:blank"; document.body.style.overflow = ""; };
 app.addEventListener("click", e => {
   const b = e.target.closest("[data-live]");
   if (!b) return;
@@ -997,8 +920,10 @@ app.addEventListener("click", e => {
   const link = pv.querySelector("a");
   pv.querySelector("b").textContent = b.dataset.t;
   link.href = b.dataset.live; link.textContent = T("openTab") + " ↗";
-  pv.querySelector("iframe").src = b.dataset.live;
-  pv.classList.add("show");
+  pv.querySelector(".pv-loading span").textContent = T("previewLoading");
+  pvFrame.title = b.dataset.t;
+  pv.classList.add("show", "loading");
+  pvFrame.src = b.dataset.live;
   document.body.style.overflow = "hidden";
 });
 pv.onclick = e => { if (e.target === pv || e.target.closest("button")) closePv(); };
@@ -1026,8 +951,10 @@ function initSplash() {
   splash.innerHTML = '<div class="splash-mark"><span>MA</span></div>';
   document.body.appendChild(splash);
   try { sessionStorage.setItem("ma-splash", "1"); } catch (error) {}
-  setTimeout(() => splash.classList.add("hide"), 850);
-  setTimeout(() => splash.remove(), 1450);
+  splashReady = new Promise(resolve => {
+    setTimeout(() => splash.classList.add("hide"), 120);
+    setTimeout(() => { splash.remove(); resolve(); }, 420);
+  });
 }
 initSplash();
 initStats();

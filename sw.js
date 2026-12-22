@@ -1,5 +1,5 @@
-// خدمة العمل بدون إنترنت: بتجرّب الشبكة أول (فالتعديلات بتبين فوراً) وإذا ما في إنترنت بتستعمل النسخة المحفوظة
-const V = "ma-v32";
+// خدمة العمل بدون إنترنت: بتخدم الملفات المحفوظة فوراً وبتجيب الغير محفوظة من الشبكة.
+const V = "ma-v37";
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => c.addAll([
     "./",
@@ -18,8 +18,17 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const r = e.request;
   if (r.method !== "GET" || new URL(r.url).origin !== location.origin) return;
-  e.respondWith(
-    fetch(r).then(res => { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); return res; })
-      .catch(() => caches.match(r, { ignoreSearch: true }).then(m => m || caches.match("index.html")))
-  );
+  e.respondWith(caches.open(V).then(async cache => {
+    const cached = await cache.match(r);
+    if (cached) return cached;
+    try {
+      const response = await fetch(r);
+      if (response.ok) await cache.put(r, response.clone());
+      return response;
+    } catch (error) {
+      const fallback = await cache.match(r, { ignoreSearch: true }) || await cache.match("index.html");
+      if (fallback) return fallback;
+      throw error;
+    }
+  }));
 });

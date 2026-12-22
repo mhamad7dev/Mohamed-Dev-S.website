@@ -148,7 +148,7 @@ main {
 @keyframes up {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(30px) scale(0.98);
   }
 }
 .hero {
@@ -449,123 +449,26 @@ pre {
 .syn-number { color: #f78c6c; }
 .syn-comment { color: #6f8179; font-style: italic; }
 .syn-tag { color: #82aaff; }
-.admin-view { padding-bottom: 30px; }
-.admin-key {
+.visitor-counter {
   display: grid;
-  gap: 10px;
-  padding: 18px;
-  border-radius: 20px;
-  margin-bottom: 12px;
-}
-.admin-key label { color: var(--mu); }
-.admin-key input {
-  width: 100%;
-  border: 1px solid var(--bd);
-  border-radius: 12px;
-  padding: 12px 14px;
-  background: rgba(0, 0, 0, 0.12);
-  color: var(--tx);
-  font: inherit;
-  direction: ltr;
-}
-.admin-actions {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.admin-actions .btn { font: inherit; cursor: pointer; }
-.admin-status { min-height: 28px; margin: 8px 0; }
-.admin-cards {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin: 12px 0;
-}
-.admin-cards article {
-  display: grid;
-  gap: 4px;
-  padding: 18px;
+  justify-items: center;
+  gap: 2px;
+  min-width: 200px;
+  margin-top: 22px;
+  padding: 12px 24px;
   border-radius: 18px;
 }
-.admin-cards span { color: var(--mu); font-size: 0.86rem; }
-.admin-cards b { color: var(--ac); font-size: 2rem; direction: ltr; }
-.admin-chart {
-  height: 230px;
-  border-radius: 20px;
-  padding: 18px 14px 28px;
-  margin: 12px 0;
-  overflow-x: auto;
-}
-.admin-chart-bars {
-  height: 100%;
-  min-width: 520px;
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
+.visitor-counter span { color: var(--mu); font-size: 0.9rem; }
+.visitor-counter strong {
+  color: var(--ac);
+  font-size: clamp(1.8rem, 7vw, 2.5rem);
+  line-height: 1.2;
   direction: ltr;
+  font-variant-numeric: tabular-nums;
 }
-.admin-chart-bars span {
-  position: relative;
-  flex: 1;
-  min-width: 10px;
-  max-width: 26px;
-  border-radius: 8px 8px 3px 3px;
-  background: linear-gradient(180deg, var(--ac), var(--ac2));
-  opacity: 0.78;
-}
-.admin-chart-bars span i {
-  position: absolute;
-  top: -20px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: none;
-  color: var(--tx);
-  font-size: 0.68rem;
-  font-style: normal;
-}
-.admin-chart-bars span:hover i { display: block; }
-.admin-chart-bars span small {
-  position: absolute;
-  left: 50%;
-  bottom: -24px;
-  transform: translateX(-50%) rotate(-45deg);
-  color: var(--mu);
-  font-size: 0.58rem;
-  white-space: nowrap;
-}
-.admin-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-.admin-grid section {
-  padding: 18px;
-  border-radius: 20px;
-}
-.admin-grid h3 { margin-bottom: 10px; font-size: 1rem; }
-.admin-grid ol { list-style: none; padding: 0; margin: 0; }
-.admin-grid li {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--bd);
-}
-.admin-grid li span { overflow-wrap: anywhere; }
-.admin-grid li b { direction: ltr; color: var(--ac); }
+.visitor-counter small { min-height: 1.2em; font-size: 0.72rem; }
 @media (max-width: 560px) {
-  .admin-cards { grid-template-columns: 1fr; }
-  .admin-grid { grid-template-columns: 1fr; }
-  .admin-grid .admin-pages-card { padding: 12px; }
-  .admin-pages-card h3 { margin-bottom: 6px; font-size: 0.9rem; }
-  .admin-pages-card li { gap: 8px; padding: 5px 0; font-size: 0.85rem; }
-  .admin-pages-card li span {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .admin-pages-card li b { flex: 0 0 auto; }
+  .visitor-counter { min-width: 180px; }
 }
 footer {
   text-align: center;
@@ -580,7 +483,7 @@ footer {
   display: grid;
   place-items: center;
   background: #0e1513;
-  transition: opacity 0.6s ease, visibility 0.6s;
+  transition: opacity 0.3s ease, visibility 0.3s;
 }
 .splash.hide {
   opacity: 0;
@@ -597,7 +500,7 @@ footer {
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
   backdrop-filter: blur(18px) saturate(1.4);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 24px 70px rgba(0, 0, 0, 0.38);
-  animation: splash-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: splash-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 .splash-mark span {
   direction: ltr;
@@ -619,7 +522,6 @@ footer {
   }
 }
 
-/* زجاج */
 .glass {
   background: var(--gbg);
   border: 1px solid var(--gbd);
@@ -661,7 +563,6 @@ footer {
     inset 0 1px 0 var(--ghl),
     0 14px 34px rgba(var(--acrgb), 0.22);
 }
-/* أسهم ونقاط السوايب */
 .car {
   position: relative;
 }
@@ -723,7 +624,7 @@ footer {
   background: var(--ac);
   opacity: 1;
 }
-/* عرض الصورة */
+
 .proj img {
   cursor: zoom-in;
 }
@@ -771,7 +672,6 @@ footer {
   cursor: pointer;
 }
 
-/* منيو زجاجي */
 nav.glass {
   background: var(--navbg);
   border-radius: 20px;
@@ -801,7 +701,7 @@ nav.open a:nth-child(4) {
     transform: translateX(-10px);
   }
 }
-/* انتقال زجاجي بين الصفحات */
+
 #veil {
   position: fixed;
   inset: 0;
@@ -816,7 +716,6 @@ nav.open a:nth-child(4) {
 #veil.on {
   opacity: 1;
 }
-/* صفحة التواصل */
 .soc {
   flex-wrap: wrap;
 }
@@ -875,17 +774,23 @@ nav.open a:nth-child(4) {
   font-size: 1.2rem;
 }
 
-/* ظهور العناصر بالتتابع */
 .rv {
   opacity: 0;
 }
 .rv.in {
   opacity: 1;
-  animation: up 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation: up 0.75s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   animation-delay: var(--dl, 0ms);
 }
+@media (prefers-reduced-motion: reduce) {
+  .rv {
+    opacity: 1;
+  }
+  .rv.in {
+    animation: none;
+  }
+}
 
-/* جرّب بنفسك + نسخ الكود */
 .demo {
   position: relative;
   overflow: hidden;
@@ -1107,7 +1012,6 @@ nav.open a:nth-child(4) {
   --ghl: rgba(255, 255, 255, 0.25);
 }
 
-/* بحث وتصنيف الشروحات */
 .search {
   display: block;
   width: 100%;
@@ -1181,7 +1085,6 @@ nav.open a:nth-child(4) {
   font-size: 0.92rem;
 }
 
-/* اسم متدرّج + مربع تحديد يمشي من اليسار لليمين */
 .nm {
   position: relative;
   display: inline-block;
@@ -1250,7 +1153,6 @@ nav.open a:nth-child(4) {
   bottom: -4px;
 }
 
-/* أيقونة الثيم: شمس وقمر */
 #theme {
   position: relative;
   overflow: hidden;
@@ -1298,11 +1200,9 @@ nav.open a:nth-child(4) {
     animation: none;
   }
 }
-/* صورة كرت المشروع */
 .proj img {
   background: #0b0f0e;
 }
-/* آخر شرح + اقترح شرح */
 .latest,
 .sg {
   display: flex;
@@ -1359,6 +1259,7 @@ nav.open a:nth-child(4) {
   pointer-events: auto;
 }
 .pvf {
+  position: relative;
   width: min(94vw, 430px);
   height: min(88vh, 860px);
   display: flex;
@@ -1402,13 +1303,55 @@ nav.open a:nth-child(4) {
   flex: none;
 }
 .pvf iframe {
+  position: relative;
+  z-index: 0;
   flex: 1;
   width: 100%;
   border: 0;
   background: #fff;
 }
+.pv-loading {
+  position: absolute;
+  inset: 54px 0 0;
+  z-index: 1;
+  display: none;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  background: #fff;
+  color: #303030;
+}
+.pv.loading .pv-loading {
+  display: grid;
+}
+.pv-spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid #ddd;
+  border-top-color: var(--ac);
+  border-radius: 50%;
+  animation: pv-spin 0.8s linear infinite;
+}
+@keyframes pv-spin {
+  to { transform: rotate(360deg); }
+}
+@media (max-width: 560px) {
+  .pvf {
+    width: 100vw;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    border-radius: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .pvh {
+    padding-top: calc(10px + env(safe-area-inset-top, 0px));
+  }
+  .pv-loading {
+    inset: calc(54px + env(safe-area-inset-top, 0px)) 0 env(safe-area-inset-bottom, 0px);
+  }
+}
 
-/* كرت انضم لقناتي */
 .chan {
   position: relative;
   isolation: isolate;
@@ -1487,7 +1430,7 @@ nav.open a:nth-child(4) {
   grid-column: 1/-1;
   text-align: center;
 }
-/* تقدم القراءة + التنقل بين الشروحات */
+
 #prog {
   position: fixed;
   top: 0;
@@ -1544,7 +1487,6 @@ html[dir="ltr"] .tnav.prev small::before {
   content: "← ";
 }
 
-/* ألوان الموقع باختيار الزائر */
 :root {
   --acrgb: 155, 191, 169;
   --ac2rgb: 216, 195, 154;
@@ -1642,7 +1584,6 @@ nav.glass {
 .sl .arr {
   top: 50%;
 }
-/* اختبر نفسك */
 .quiz {
   padding: 18px 20px;
   border-radius: 22px;
@@ -1718,7 +1659,6 @@ nav.glass {
   color: #d9776a;
 }
 
-/* خارطة الطريق */
 nav.open a:nth-child(5) {
   animation-delay: 0.2s;
 }
@@ -1872,7 +1812,7 @@ nav.open a:nth-child(6) {
   border-color: var(--ac);
   color: var(--ac);
 }
-/* تثبيت كتطبيق */
+
 .inst {
   display: block;
   width: 100%;

@@ -3,6 +3,7 @@ const UI = {
     nav_home: "الرئيسية", nav_projects: "مشاريعي", nav_learn: "شروحات برمجية", nav_roadmap: "ابدأ من وين؟", nav_daily: "اختبار اليوم",
     projects: "مشاريعي", see: "شوف مشاريعي", learn: "شروحات برمجية",
     open: "فتح المشروع", code: "الكود على GitHub", nolive: "بدون رابط مباشر",
+    previewLoading: "عم يحمل المشروع...",
     hint: "اسحب يمين لعرض باقي المشاريع", back: "العودة إلى الشروحات",
     try: "جرّب بنفسك", search: "ابحث بالشروحات...", openTab: "فتح بتبويب جديد", latest: "آخر شرح", start: "شوف الشرح", suggest_t: "عندك فكرة لشرح؟", suggest_s: "احكيلي شو بدك تتعلم وبنزلو بمنشور جاي", suggest_b: "اقترح شرح", chan_t: "انضم لقناتي على تيليغرام", chan_s: "مشاريع جديدة مع الديمو والكود أول بأول", chan_b: "انضم للقناة", prev: "الشرح السابق", next: "الشرح التالي", all: "الكل", none: "ما في نتائج", new: "جديد", reel: "شوف الريل", share: "مشاركة", copy: "نسخ", copied: "تم النسخ ✓",
     nav_contact: "تواصل معي", contact: "تواصل معي", contact_btn: "تواصل معي",
@@ -14,13 +15,14 @@ const UI = {
     rm_cta: "خارطة Front-end تعلّم خطوة بخطوة مع نشر أعمالك للعالم", rm_soon: "قريباً",
     rm_done: "خلصت الخطوة", rm_undo: "تم ✓", rm_prog: "تقدمك",
     install: "ثبّت الموقع كتطبيق", install_hint: "على iPhone: مشاركة ← إضافة إلى الشاشة الرئيسية. في المتصفحات الأخرى: اختر تثبيت التطبيق من القائمة.",
-    admin_title: "لوحة الإحصاءات", admin_key: "مفتاح GoatCounter", admin_save: "حفظ وقراءة الإحصاءات", admin_remove: "حذف المفتاح", admin_refresh: "تحديث", admin_today: "زوار اليوم", admin_week: "آخر 7 أيام", admin_month: "آخر 30 يوم", admin_pages: "أكثر الصفحات زيارة", admin_sources: "مصادر الزيارات", admin_error: "تعذر قراءة الإحصاءات. تأكد من صحة المفتاح ومن صلاحيات القراءة.",
+    visitor_count: "إجمالي زيارات الموقع", visitor_count_loading: "جارٍ تحميل العداد...", visitor_count_error: "تعذر تحميل عداد الزيارات",
     contact_sub: "عندك فكرة مشروع أو عم تواجه مشكلة بمشروعك ؟ تواصل معي لنشتغل على مشروعك سوا ونحول فكرتك لموقع جذاب للأنظار. هدول روابطي:"
   },
   en: {
     nav_home: "Home", nav_projects: "Projects", nav_learn: "Coding tutorials", nav_roadmap: "Where to start?", nav_daily: "Daily quiz",
     projects: "My projects", see: "View my projects", learn: "Coding tutorials",
     open: "Open project", code: "Code on GitHub", nolive: "No live link",
+    previewLoading: "Loading project...",
     hint: "Swipe to see more projects", back: "Back to tutorials",
     try: "Try it yourself", search: "Search tutorials...", openTab: "Open in new tab", latest: "Latest tutorial", start: "View tutorial", suggest_t: "Have an idea for a tutorial?", suggest_s: "Tell me what you want to learn and I will cover it in a coming post", suggest_b: "Suggest a tutorial", chan_t: "Join my Telegram channel", chan_s: "New projects with live demo and code, first hand", chan_b: "Join the channel", prev: "Previous tutorial", next: "Next tutorial", all: "All", none: "No results", new: "New", reel: "Watch the reel", share: "Share", copy: "Copy", copied: "Copied ✓",
     nav_contact: "Contact", contact: "Contact me", contact_btn: "Contact me",
@@ -32,7 +34,7 @@ const UI = {
     rm_cta: "A front-end roadmap: learn step by step and publish your work for the world.", rm_soon: "Coming soon",
     rm_done: "Mark as done", rm_undo: "Done ✓", rm_prog: "Your progress",
     install: "Install as an app", install_hint: "On iPhone: Share → Add to Home Screen. In other browsers, choose Install app from the menu.",
-    admin_title: "Analytics dashboard", admin_key: "GoatCounter key", admin_save: "Save and load analytics", admin_remove: "Remove key", admin_refresh: "Refresh", admin_today: "Visitors today", admin_week: "Last 7 days", admin_month: "Last 30 days", admin_pages: "Most visited pages", admin_sources: "Traffic sources", admin_error: "Could not load analytics. Check the key and read permissions.",
+    visitor_count: "Total site visits", visitor_count_loading: "Loading counter...", visitor_count_error: "Could not load the visitor counter",
     contact_sub: "Do you have a project idea, or are you facing a problem in your project? Get in touch with me so we can work on it together and transform your idea into an eye-catching website. Here are my links:"
   }
 };
