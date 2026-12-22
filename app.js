@@ -686,7 +686,9 @@ function initName() {
     }
     nameFrame = requestAnimationFrame(decode);
   };
-  nameFrame = requestAnimationFrame(decode);
+  splashReady.then(() => {
+    if (document.body.contains(h)) nameFrame = requestAnimationFrame(decode);
+  });
 }
 
 // بحث وفلترة الشروحات
@@ -973,7 +975,16 @@ addEventListener("appinstalled", () => {
   deferredInstallPrompt = null;
 });
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  navigator.serviceWorker.register("sw.js").catch(error => console.error("Service worker registration failed", error));
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadController || refreshing) return;
+    refreshing = true;
+    location.reload();
+  });
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
+    .then(registration => registration.update())
+    .catch(error => console.error("Service worker update failed", error));
 }
 function initSplash() {
   let seen = false;

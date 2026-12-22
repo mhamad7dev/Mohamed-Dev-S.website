@@ -1,5 +1,5 @@
 // خدمة العمل بدون إنترنت: بتخدم الملفات المحفوظة فوراً وبتجيب الغير محفوظة من الشبكة.
-const V = "ma-v40";
+const V = "ma-v44";
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => c.addAll([
     "./",
@@ -17,16 +17,16 @@ self.addEventListener("activate", e => {
 });
 self.addEventListener("fetch", e => {
   const r = e.request;
-  if (r.method !== "GET" || new URL(r.url).origin !== location.origin) return;
+  const url = new URL(r.url);
+  if (r.method !== "GET" || url.origin !== location.origin) return;
   e.respondWith(caches.open(V).then(async cache => {
-    const cached = await cache.match(r);
-    if (cached) return cached;
     try {
-      const response = await fetch(r);
+      const response = await fetch(r, { cache: "no-cache" });
       if (response.ok) await cache.put(r, response.clone());
       return response;
     } catch (error) {
-      const fallback = await cache.match(r, { ignoreSearch: true }) || await cache.match("index.html");
+      const fallback = await cache.match(r, { ignoreSearch: true })
+        || (r.mode === "navigate" ? await cache.match("index.html") : null);
       if (fallback) return fallback;
       throw error;
     }
