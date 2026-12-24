@@ -1850,23 +1850,28 @@ nav.open a:nth-child(6) {
   background: #0b0f0e;
 }
 
-/* ===== Event Loop demo (شرح عملي) ===== */
+/* ===== Event Loop demo (يدعم الوضع الداكن والفاتح) ===== */
 .demo.el-demo {
-  border-radius: 20px;
-  border: 1px solid var(--bd);
-  place-items: initial;
   display: block;
-  background: #101a17;
   height: auto;
   padding: 18px;
   margin: 16px 0;
+  border-radius: 20px;
+  border: 1px solid var(--bd);
+  background: var(--card);
+  color: var(--tx);
 }
 .el-section { margin-bottom: 18px; }
 .el-section:last-child { margin-bottom: 0; }
-.el-h { color: var(--ac); font-size: 0.95rem; font-weight: 700; margin-bottom: 10px; }
+.el-h {
+  color: var(--ac);
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
 .el-code {
-  background: #0a100e;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--bd);
   border-radius: 12px;
   padding: 12px 16px;
   font-family: "Cascadia Code", Consolas, monospace;
@@ -1877,9 +1882,26 @@ nav.open a:nth-child(6) {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  overflow-x: auto;
 }
-.el-l { display: flex; align-items: center; gap: 10px; color: #cfe3d8; padding: 2px 0; }
-.el-l i { color: #66756f; font-style: normal; font-size: 0.7rem; min-width: 16px; }
+[data-theme="light"] .el-code {
+  background: rgba(0, 0, 0, 0.06);
+}
+.el-l {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--tx);
+  padding: 2px 0;
+  white-space: pre;
+}
+.el-l i {
+  color: var(--mu);
+  font-style: normal;
+  font-size: 0.7rem;
+  min-width: 16px;
+  margin-top: 0.15em;
+}
 .el-result {
   display: flex;
   align-items: center;
@@ -1906,22 +1928,32 @@ nav.open a:nth-child(6) {
   font-weight: 700;
   direction: ltr;
 }
-.el-note { color: var(--mu); font-size: 0.85rem; line-height: 1.7; }
+.el-note {
+  color: var(--mu);
+  font-size: 0.85rem;
+  line-height: 1.7;
+}
 .el-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.85rem;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--card);
   border-radius: 12px;
   overflow: hidden;
+  border: 1px solid var(--bd);
 }
 .el-table th,
-.el-table td { padding: 10px 12px; text-align: right; border-bottom: 1px solid var(--bd); }
+.el-table td {
+  padding: 10px 12px;
+  text-align: right;
+  border-bottom: 1px solid var(--bd);
+  color: var(--tx);
+}
 .el-table th {
   color: var(--mu);
   font-weight: 600;
   font-size: 0.78rem;
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(var(--acrgb), 0.08);
 }
 .el-table td:first-child {
   direction: ltr;
@@ -1934,10 +1966,11 @@ nav.open a:nth-child(6) {
 .el-life {
   padding: 12px 14px;
   border-radius: 12px;
-  background: rgba(216, 195, 154, 0.08);
-  border: 1px solid rgba(216, 195, 154, 0.25);
+  background: rgba(var(--ac2rgb), 0.1);
+  border: 1px solid rgba(var(--ac2rgb), 0.3);
   font-size: 0.9rem;
   line-height: 1.8;
+  color: var(--tx);
 }
 .el-life p { margin-bottom: 8px; }
 .el-life p:last-child { margin-bottom: 0; }
@@ -2021,3 +2054,100 @@ nav.open a:nth-child(6) {
   max-width: 100%;
   overflow-x: hidden;
 }
+/* مودال مشاركة الصورة (للموبايل) */
+.share-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(6, 10, 9, 0.82);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.share-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: min(92vw, 420px);
+  max-height: 90vh;
+  padding: 14px;
+  border-radius: 20px;
+  background: var(--bg);
+  border: 1px solid var(--bd);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+}
+.share-box img {
+  width: 100%;
+  max-height: 62vh;
+  object-fit: contain;
+  border-radius: 12px;
+  border: 1px solid var(--bd);
+}
+.share-close {
+  position: absolute;
+  top: -12px;
+  inset-inline-end: -12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--tx);
+  cursor: pointer;
+}
+.share-hint {
+  margin: 0;
+  text-align: center;
+  color: var(--mu);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+/* ===== FIX نهائي لشرح Event Loop (وضع فاتح + غامق + عربي + إنجليزي) ===== */
+.demo.el-demo {
+  background: var(--bg) !important;
+  color: var(--tx) !important;
+  border: 1px solid var(--bd) !important;
+  border-radius: 20px !important;
+  padding: 18px !important;
+  height: auto !important;
+  display: block !important;
+}
+.el-h { color: var(--ac) !important; }
+.el-note { color: var(--mu) !important; }
+.el-code {
+  background: #0a100e !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  overflow-x: auto !important;
+}
+.el-l { color: #cfe3d8 !important; white-space: pre !important; }
+.el-l i { color: #66756f !important; }
+.el-result {
+  background: rgba(var(--acrgb), 0.15) !important;
+  border: 1px solid rgba(var(--acrgb), 0.35) !important;
+}
+.el-out-val { color: var(--ac) !important; }
+.el-table {
+  background: var(--card) !important;
+  border: 1px solid var(--bd) !important;
+}
+.el-table th {
+  background: rgba(var(--acrgb), 0.1) !important;
+  color: var(--mu) !important;
+}
+.el-table td {
+  color: var(--tx) !important;
+  border-bottom: 1px solid var(--bd) !important;
+}
+.el-table td:first-child { color: var(--ac) !important; }
+.el-life {
+  background: rgba(var(--ac2rgb), 0.12) !important;
+  border: 1px solid rgba(var(--ac2rgb), 0.35) !important;
+  color: var(--tx) !important;
+}
+.el-life p { color: var(--tx) !important; }
+.el-life b { color: var(--ac2) !important; }
+.el-list { color: var(--tx) !important; }
+.el-list b { color: var(--ac) !important; }

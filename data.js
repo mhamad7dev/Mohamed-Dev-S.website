@@ -756,7 +756,7 @@ form.addEventListener("submit", event => {
 
 </div>`,
       en: `
-<div class="demo el-demo" style="height:auto;display:block;padding:18px;background:#101a17">
+<div class="demo el-demo">
 
   <div class="el-section">
     <h4 class="el-h">🔍 Example 1 — What will it print?</h4>

@@ -367,12 +367,44 @@ function canvasRoundRect(ctx, x, y, width, height, radius) {
   ctx.closePath();
 }
 
+function dataURLtoFile(dataUrl, filename) {
+  const arr = dataUrl.split(",");
+  const mime = (arr[0].match(/:(.*?);/) || [])[1] || "image/png";
+  const bstr = atob(arr[1]);
+  let n = bstr.length;
+  const u8 = new Uint8Array(n);
+  while (n--) u8[n] = bstr.charCodeAt(n);
+  return new File([u8], filename, { type: mime });
+}
+
 async function shareTutorialCard(t) {
   const button = $("#share-card");
   if (!button) return;
   button.disabled = true;
   const oldText = button.textContent;
   button.textContent = lang === "ar" ? "جاري تجهيز البطاقة..." : "Preparing card...";
+
+  const openImageModal = dataUrl => {
+    const box = document.createElement("div");
+    box.className = "share-modal";
+    box.innerHTML = `
+      <div class="share-box">
+        <button type="button" class="share-close glass" aria-label="close">✕</button>
+        <img src="${dataUrl}" alt="${esc(L(t.title))}">
+        <p class="share-hint">${lang === "ar"
+          ? "اضغط مطولاً على الصورة لحفظها بمعرض الصور أو مشاركتها"
+          : "Long-press the image to save it or share it"}</p>
+        <a class="btn" href="${dataUrl}" download="ma-${t.id}.png">${lang === "ar" ? "تحميل الصورة" : "Download image"}</a>
+      </div>`;
+    document.body.appendChild(box);
+    document.body.style.overflow = "hidden";
+    const close = () => {
+      box.remove();
+      document.body.style.overflow = "";
+    };
+    box.querySelector(".share-close").onclick = close;
+    box.onclick = e => { if (e.target === box) close(); };
+  };
 
   try {
     const canvas = document.createElement("canvas");
@@ -462,25 +494,46 @@ async function shareTutorialCard(t) {
     ctx.font = "400 30px sans-serif";
     ctx.fillText(lang === "ar" ? "تعلم برمجة الواجهات خطوة بخطوة" : "Learn front-end development step by step", 540, 1745);
 
-    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png", 1));
-    if (!blob) throw new Error("Could not create tutorial card");
-    const file = new File([blob], `ma-${t.id}.png`, { type: "image/png" });
+    // ✅ توليد الصورة بشكل متزامن (بدون await) حتى ما نضيع نقرة المستخدم
+    const dataUrl = canvas.toDataURL("image/png");
+    const file = dataURLtoFile(dataUrl, `ma-${t.id}.png`);
     const shareData = { files: [file], title: L(t.title), text: `${L(t.title)}\n${location.href}` };
 
-    if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
-      await navigator.share(shareData);
+    // 1) قائمة المشاركة الأصلية إذا مدعومة
+    if (navigator.share) {
+      let can = true;
+      try { can = !navigator.canShare || navigator.canShare(shareData); } catch (e) { can = false; }
+      if (can) {
+        try {
+          await navigator.share(shareData);
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+          console.warn("Web Share failed, falling back:", err);
+        }
+      }
+    }
+
+    // 2) Fallback: موبايل → مودال للحفظ بالضغط المطول / لابتوب → تنزيل مباشر
+    const isTouch = matchMedia("(pointer: coarse)").matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if (isTouch) {
+      openImageModal(dataUrl);
     } else {
-      const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
-      link.href = url;
-      link.download = file.name;
+      link.href = dataUrl;
+      link.download = `ma-${t.id}.png`;
       document.body.appendChild(link);
       link.click();
       link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      if (typeof showToast === "function") {
+        showToast(lang === "ar" ? "✅ نزلت البطاقة كصورة" : "✅ Card downloaded as image", 3000);
+      }
     }
   } catch (error) {
-    if (error && error.name !== "AbortError") console.error("Could not share tutorial card", error);
+    console.error("Could not share tutorial card", error);
+    if (typeof showToast === "function") {
+      showToast(lang === "ar" ? "⚠️ تعذر تجهيز البطاقة" : "⚠️ Could not prepare card", 3500);
+    }
   } finally {
     button.disabled = false;
     button.textContent = oldText;
