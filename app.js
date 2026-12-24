@@ -4,9 +4,7 @@ let lang = "ar";
 let q = "", cat = "";
 let deferredInstallPrompt = null;
 let splashReady = Promise.resolve();
-try { localStorage.removeItem("ma-goat-api-key"); } catch (error) {
-  console.warn("Could not remove the retired GoatCounter API key from local storage.", error);
-}
+
 try { lang = localStorage.getItem("lang") || "ar"; } catch (e) {}
 
 const L = x => (x && !Array.isArray(x) && typeof x === "object") ? x[lang] : x;
@@ -21,7 +19,7 @@ const IC = {
   ig: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg>',
   gh: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>'
 };
-const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 function highlightCode(source) {
   const tokenPattern = /(<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|\/\/.*?$|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`|<\/?[A-Za-z][^>]*>|\b(?:const|let|var|function|return|if|else|for|while|switch|case|break|class|new|async|await|try|catch|throw|this|document|window|navigator|addEventListener|querySelector|querySelectorAll|display|grid|flex|position|width|height|color|background|border|margin|padding|font|transform|transition|rgba|repeat|var)\b|\b\d+(?:\.\d+)?(?:px|rem|vw|vh|deg|s|ms|%)?\b)/gm;
@@ -46,14 +44,14 @@ function highlightCode(source) {
 
 const card = p => `
 <article class="card proj">
-  <img src="${p.img}" alt="${L(p.desc).slice(0, 90)}"
+  <img src="${p.img}" alt="${esc(L(p.desc).slice(0, 90))}"
         loading="lazy" decoding="async"${p.fit ? ` style="object-fit:${p.fit};object-position:center"` : ""}>
   <div class="pb">
-    <h3>${p.title}</h3>
-    <p>${L(p.desc)}</p>
-    <div class="tags">${p.tags.map(t => `<span>${t}</span>`).join("")}</div>
+    <h3>${esc(p.title)}</h3>
+    <p>${esc(L(p.desc))}</p>
+    <div class="tags">${p.tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>
     <div class="btns">
-      ${p.live ? `<a class="btn" href="${p.live}" target="_blank" rel="noopener" data-live="${p.live}" data-t="${p.title}">${T("open")}</a>` : `<span class="note">${T("nolive")}</span>`}
+      ${p.live ? `<a class="btn" href="${p.live}" target="_blank" rel="noopener" data-live="${p.live}" data-t="${esc(p.title)}">${T("open")}</a>` : `<span class="note">${T("nolive")}</span>`}
       <a class="btn ghost" href="${p.code}" target="_blank" rel="noopener">${T("code")}</a>
     </div>
   </div>
@@ -73,7 +71,7 @@ const suggest = () => `<div class="card sg glass">
   <small>${T("suggest_s")}</small>
   <form id="suggest-form" style="display:grid;gap:8px;margin-top:10px;width:100%">
     <input name="idea" required
-      placeholder="${lang === 'ar' ? 'شو بدك تتعلم؟' : 'What do you want to learn?'}"
+      placeholder="${lang === "ar" ? "شو بدك تتعلم؟" : "What do you want to learn?"}"
       class="search glass" style="margin:0">
     <button class="btn" type="submit" style="justify-self:start">${T("suggest_b")}</button>
   </form>
@@ -87,10 +85,11 @@ const installRow = () => `<button type="button" class="inst" id="inst">${T("inst
 const latest = () => {
   const t = TUTORIALS.find(item => item.latest) || TUTORIALS[TUTORIALS.length - 1];
   if (!t) return "";
-  return `<section class="view"><div class="card latest glass"><span class="lbl">${T("latest")}</span><b>${L(t.title)}</b><small>${L(t.desc)}</small>
+  return `<section class="view"><div class="card latest glass"><span class="lbl">${T("latest")}</span><b>${esc(L(t.title))}</b><small>${esc(L(t.desc))}</small>
 <div class="btns"><a class="btn" href="#learn/${t.id}">${T("start")}</a>${mediaLinks(t, "btn ghost")}</div></div></section>`;
 };
 const quiz = t => t.quiz ? `<div class="quiz glass"><b>${T("quiz")}</b>${t.quiz.map((item, i) => `<div class="qz" data-a="${item.a}"><p>${i + 1}. ${L(item.q)}</p><div class="qo">${L(item.o).map((option, j) => `<button type="button" class="qb" data-j="${j}">${esc(option)}</button>`).join("")}</div></div>`).join("")}<p class="qs" aria-live="polite"></p></div>` : "";
+
 const dailyQuizEngine = (() => {
   const storageKey = "daily-quiz";
   const pool = TUTORIALS.flatMap(t => (t.quiz || []).map((question, index) => ({
@@ -134,13 +133,10 @@ const dailyQuizEngine = (() => {
     if (record && record.date === date) {
       return { record, questions: record.ids.map(id => questionById.get(id)), storageAvailable };
     }
-
     let saved;
     try {
       const raw = localStorage.getItem(storageKey);
-      if (raw) {
-        try { saved = JSON.parse(raw); } catch (error) {}
-      }
+      if (raw) saved = JSON.parse(raw);
     } catch (error) {
       storageAvailable = false;
     }
@@ -179,13 +175,14 @@ const dailyQuizEngine = (() => {
     state.record.answers[index] = choice;
     const complete = state.record.answers.every(value => value !== null);
     state.record.score = complete
-      ? state.record.answers.reduce((score, value, i) => score + (value === state.questions[i].question.a ? 1 : 0), 0)
+      ? state.record.answers.reduce((score, value, i) => score + (value === questionById.get(state.record.ids[i]).question.a ? 1 : 0), 0)
       : null;
     persist();
     return { ...state, storageAvailable };
   };
   return { get, answer };
 })();
+
 const dailyQuizCard = () => `<section class="view"><a class="daily-cta glass" href="#daily"><b>${T("daily_title")}</b><small>${T("daily_desc")}</small><span class="btn">${T("daily_start")}</span></a></section>`;
 const dailyQuizView = () => {
   const { record, questions, storageAvailable } = dailyQuizEngine.get();
@@ -213,10 +210,11 @@ const dailyQuizView = () => {
     </div>
   </section>`;
 };
+
 const rmState = () => {
   try {
     const saved = JSON.parse(localStorage.getItem("roadmap-progress") || "[]");
-    return Array.isArray(saved) ? saved.filter(cat => ROADMAP.some(step => step.cat === cat)) : [];
+    return Array.isArray(saved) ? saved.filter(c => ROADMAP.some(step => step.cat === c)) : [];
   } catch (e) {
     return [];
   }
@@ -224,7 +222,7 @@ const rmState = () => {
 const rmCta = () => `<section class="view"><a class="rmcta glass" href="#roadmap"><b>${T("rm_t")}</b><small>${T("rm_cta")}</small></a></section>`;
 const roadmapStep = (step, index, done) => {
   const tutorials = TUTORIALS.filter(t => t.cat === step.cat);
-  return `<div class="rs glass${done ? " done" : ""}" data-k="${step.cat}"><span class="rn">${index + 1}</span><div class="rb"><b>${L(step.title)}</b><small>${L(step.desc)}</small><span class="rt">${L(step.time)}</span><div class="rl">${tutorials.length ? tutorials.map(t => `<a href="#learn/${t.id}">${L(t.title)}</a>`).join("") : `<em>${T("rm_soon")}</em>`}</div><button type="button" class="rd">${done ? T("rm_undo") : T("rm_done")}</button></div></div>`;
+  return `<div class="rs glass${done ? " done" : ""}" data-k="${step.cat}"><span class="rn">${index + 1}</span><div class="rb"><b>${esc(L(step.title))}</b><small>${esc(L(step.desc))}</small><span class="rt">${esc(L(step.time))}</span><div class="rl">${tutorials.length ? tutorials.map(t => `<a href="#learn/${t.id}">${esc(L(t.title))}</a>`).join("") : `<em>${T("rm_soon")}</em>`}</div><button type="button" class="rd">${done ? T("rm_undo") : T("rm_done")}</button></div></div>`;
 };
 const roadmap = () => {
   const done = rmState();
@@ -236,27 +234,29 @@ const channel = () => `<section class="view"><div class="chan"><span class="ico"
 const tnav = t => {
   const i = TUTORIALS.indexOf(t), p = TUTORIALS[i - 1], n = TUTORIALS[i + 1];
   if (!p && !n) return "";
-  const a = (x, k) => x ? `<a class="tnav glass ${k}" href="#learn/${x.id}"><small>${T(k)}</small><b>${L(x.title)}</b></a>` : "<span></span>";
+  const a = (x, k) => x ? `<a class="tnav glass ${k}" href="#learn/${x.id}"><small>${T(k)}</small><b>${esc(L(x.title))}</b></a>` : "<span></span>";
   return `<div class="tnavs">${a(p, "prev")}${a(n, "next")}</div>`;
 };
 const cats = () => [...new Set(["CSS", "JavaScript", "HTML", "Git & GitHub", ...TUTORIALS.map(t => t.cat).filter(Boolean)])];
 const list = () => {
-  const r = TUTORIALS.filter(t => (!cat || t.cat === cat) && JSON.stringify([t.title, t.desc, t.cat]).toLowerCase().includes(q.trim().toLowerCase()));
-  return r.length ? r.map(t => `<a class="card tut" href="#learn/${t.id}"><span class="th"><b>${L(t.title)}</b>${t.isNew ? `<em class="new">${T("new")}</em>` : ""}</span><small>${L(t.desc)}</small>${t.cat ? `<span class="tag">${t.cat}</span>` : ""}</a>`).join("") : `<p class="mu">${T("none")}</p>`;
+  const needle = q.trim().toLowerCase();
+  const r = TUTORIALS.filter(t => (!cat || t.cat === cat) && JSON.stringify([t.title, t.desc, t.cat]).toLowerCase().includes(needle));
+  return r.length ? r.map(t => `<a class="card tut" href="#learn/${t.id}"><span class="th"><b>${esc(L(t.title))}</b>${t.isNew ? `<em class="new">${T("new")}</em>` : ""}</span><small>${esc(L(t.desc))}</small>${t.cat ? `<span class="tag">${esc(t.cat)}</span>` : ""}</a>`).join("") : `<p class="mu">${T("none")}</p>`;
 };
-const chips = () => [["", T("all")], ...cats().map(c => [c, c])].map(([v, n]) => `<button class="chip glass${v === cat ? " on" : ""}" data-c="${v}">${n}</button>`).join("");
+const chips = () => [["", T("all")], ...cats().map(c => [c, c])].map(([v, n]) => `<button class="chip glass${v === cat ? " on" : ""}" data-c="${esc(v)}">${esc(n)}</button>`).join("");
+
 const asyncAwaitDemo = t => {
   const labels = L(t.demoLabels);
   return `<div class="demo async-demo"><div class="async-card">
-    <span class="async-badge">${labels.badge}</span>
-    <h3>${labels.title}</h3>
-    <button class="btn" id="load-data" type="button">${labels.load}</button>
-    <p class="async-status" id="status" aria-live="polite">${labels.waiting}</p>
+    <span class="async-badge">${esc(labels.badge)}</span>
+    <h3>${esc(labels.title)}</h3>
+    <button class="btn" id="load-data" type="button">${esc(labels.load)}</button>
+    <p class="async-status" id="status" aria-live="polite">${esc(labels.waiting)}</p>
     <form class="async-user-form" id="visitor-form" hidden>
-      <label>${labels.name}<input name="name" autocomplete="name" required></label>
-      <label>${labels.age}<input name="age" type="number" min="1" max="120" inputmode="numeric" required></label>
-      <label>${labels.city}<input name="city" autocomplete="address-level2" required></label>
-      <button class="btn" type="submit">${labels.submit}</button>
+      <label>${esc(labels.name)}<input name="name" autocomplete="name" required></label>
+      <label>${esc(labels.age)}<input name="age" type="number" min="1" max="120" inputmode="numeric" required></label>
+      <label>${esc(labels.city)}<input name="city" autocomplete="address-level2" required></label>
+      <button class="btn" type="submit">${esc(labels.submit)}</button>
     </form>
     <p class="async-result" id="result" aria-live="polite" hidden></p>
   </div></div>`;
@@ -265,13 +265,13 @@ const asyncAwaitDemo = t => {
 const tutorial = t => `
 <section class="view">
   <a class="back" href="#learn">${T("back")}</a>
-  <h2>${L(t.title)}</h2>
-  <p class="mu">${L(t.desc)}</p>
+  <h2>${esc(L(t.title))}</h2>
+  <p class="mu">${esc(L(t.desc))}</p>
   <div class="acts">${mediaLinks(t)}<button class="btn ghost" id="share">${T("share")}</button><button class="btn ghost" id="share-card">${T("share_card")}</button></div>
   ${t.asyncDemo ? asyncAwaitDemo(t) : (L(t.demo) || "")}
-  ${t.controls ? `<div class="play glass"><b>${T("try")}</b>${t.controls.map(c => `<label><span>${L(c.label)}</span><input type="range" id="c-${c.id}" min="${c.min}" max="${c.max}" value="${c.value}"><output id="v-${c.id}"></output></label>`).join("")}</div>` : ""}
-  ${t.img ? `<img class="tut-img" src="${t.img}" alt="${L(t.title)}" loading="lazy" decoding="async">` : ""}
-  <ol>${L(t.steps).map(s => `<li>${s}</li>`).join("")}</ol>
+  ${t.controls ? `<div class="play glass"><b>${T("try")}</b>${t.controls.map(c => `<label><span>${esc(L(c.label))}</span><input type="range" id="c-${c.id}" min="${c.min}" max="${c.max}" value="${c.value}"><output id="v-${c.id}"></output></label>`).join("")}</div>` : ""}
+  ${t.img ? `<img class="tut-img" src="${t.img}" alt="${esc(L(t.title))}" loading="lazy" decoding="async">` : ""}
+  <ol>${L(t.steps).map(s => `<li>${esc(s)}</li>`).join("")}</ol>
   <div class="code"><button class="copy glass" id="copy">${T("copy")}</button><pre><code id="code">${esc(t.code)}</code></pre></div>
   ${quiz(t)}
   ${tnav(t)}
@@ -282,10 +282,10 @@ const views = {
   daily: dailyQuizView,
   home: () => `
 <section class="hero">
-  <div class="avatar"><img src="${SITE.photo}" alt="${SITE.name}" fetchpriority="high" decoding="async"></div>
-  <h1 class="nm" aria-label="${SITE.name}"><span class="nm-t" aria-hidden="true">${[...SITE.name].map((ch, i) => ch === " " ? '<span class="sp"> </span>' : `<span class="ch" style="--k:${i}">${ch}</span>`).join("")}</span><span class="nm-box" aria-hidden="true"><i></i><i></i><i></i><i></i></span></h1>
-  <p class="role">${SITE.role}</p>
-  <p class="bio">${L(SITE.bio)}</p>
+  <div class="avatar"><img src="${SITE.photo}" alt="${esc(SITE.name)}" fetchpriority="high" decoding="async"></div>
+  <h1 class="nm" aria-label="${esc(SITE.name)}"><span class="nm-t" aria-hidden="true">${[...SITE.name].map((ch, i) => ch === " " ? '<span class="sp"> </span>' : `<span class="ch" style="--k:${i}">${esc(ch)}</span>`).join("")}</span><span class="nm-box" aria-hidden="true"><i></i><i></i><i></i><i></i></span></h1>
+  <p class="role">${esc(SITE.role)}</p>
+  <p class="bio">${esc(L(SITE.bio))}</p>
   <div class="btns">
     <a class="btn" href="#projects">${T("see")}</a>
     <a class="btn ghost" href="#learn">${T("learn")}</a>
@@ -304,7 +304,7 @@ ${rmCta()}
 ${channel()}`,
   projects: () => `<section class="view"><h2>${T("projects")}</h2>${swipe()}</section>${channel()}`,
   contact: () => `<section class="view"><h2>${T("contact")}</h2><p class="mu">${T("contact_sub")}</p>
-<div class="cl-list">${CONTACT.map(c => `<a class="glass cl" href="${c.url}" target="_blank" rel="noopener"><span class="ico glass">${IC[c.icon]}</span><span class="tx"><b>${L(c.title)}</b><small>${c.handle}</small></span><span class="go">↗</span></a>`).join("")}</div></section>`,
+<div class="cl-list">${CONTACT.map(c => `<a class="glass cl" href="${c.url}" target="_blank" rel="noopener"><span class="ico glass">${IC[c.icon]}</span><span class="tx"><b>${esc(L(c.title))}</b><small>${esc(c.handle)}</small></span><span class="go">↗</span></a>`).join("")}</div></section>`,
   learn: () => `<section class="view"><h2>${T("learn")}</h2>
 <input class="search glass" id="q" type="search" placeholder="${T("search")}" value="${esc(q)}">
 ${cats().length > 1 ? `<div class="chips">${chips()}</div>` : ""}
@@ -418,14 +418,6 @@ async function shareTutorialCard(t) {
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, 1080, 1920);
 
-    ctx.fillStyle = "rgba(255,255,255,0.07)";
-    ctx.beginPath();
-    ctx.arc(920, 220, 280, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(180, 1740, 260, 0, Math.PI * 2);
-    ctx.fill();
-
     ctx.strokeStyle = "rgba(216,195,154,0.55)";
     ctx.fillStyle = "rgba(255,255,255,0.08)";
     ctx.lineWidth = 3;
@@ -442,24 +434,17 @@ async function shareTutorialCard(t) {
 
     ctx.fillStyle = "#ecefe9";
     ctx.font = "700 58px sans-serif";
-    const title = L(t.title);
-    const titleLines = wrapCanvasText(ctx, title, 820).slice(0, 4);
+    const titleLines = wrapCanvasText(ctx, L(t.title), 820).slice(0, 4);
     let y = 330;
-    titleLines.forEach(line => {
-      ctx.fillText(line, 940, y);
-      y += 82;
-    });
+    titleLines.forEach(line => { ctx.fillText(line, 940, y); y += 82; });
 
     ctx.fillStyle = "#9aa8a1";
     ctx.font = "400 36px sans-serif";
     ctx.direction = lang === "ar" ? "rtl" : "ltr";
     ctx.textAlign = lang === "ar" ? "right" : "left";
-    const desc = wrapCanvasText(ctx, L(t.desc), 820).slice(0, 3);
+    const descLines = wrapCanvasText(ctx, L(t.desc), 820).slice(0, 3);
     y += 24;
-    desc.forEach(line => {
-      ctx.fillText(line, lang === "ar" ? 940 : 140, y);
-      y += 54;
-    });
+    descLines.forEach(line => { ctx.fillText(line, lang === "ar" ? 940 : 140, y); y += 54; });
 
     ctx.direction = "ltr";
     ctx.textAlign = "left";
@@ -478,10 +463,7 @@ async function shareTutorialCard(t) {
     ctx.font = "600 31px monospace";
     const codeLines = t.code.replace(/\s+/g, " ").trim().slice(0, 270).split(/(.{0,42}(?:\s|$))/).filter(Boolean).slice(0, 16);
     let codeY = y + 150;
-    codeLines.forEach(line => {
-      ctx.fillText(line.trim(), 180, codeY);
-      codeY += 43;
-    });
+    codeLines.forEach(line => { ctx.fillText(line.trim(), 180, codeY); codeY += 43; });
     ctx.restore();
 
     ctx.fillStyle = "#d8c39a";
@@ -490,16 +472,10 @@ async function shareTutorialCard(t) {
     ctx.direction = "ltr";
     ctx.fillText("mhamad7dev.github.io/Mhamad-Dev-S.website", 540, 1690);
 
-    ctx.fillStyle = "#9aa8a1";
-    ctx.font = "400 30px sans-serif";
-    ctx.fillText(lang === "ar" ? "تعلم برمجة الواجهات خطوة بخطوة" : "Learn front-end development step by step", 540, 1745);
-
-    // ✅ توليد الصورة بشكل متزامن (بدون await) حتى ما نضيع نقرة المستخدم
     const dataUrl = canvas.toDataURL("image/png");
     const file = dataURLtoFile(dataUrl, `ma-${t.id}.png`);
     const shareData = { files: [file], title: L(t.title), text: `${L(t.title)}\n${location.href}` };
 
-    // 1) قائمة المشاركة الأصلية إذا مدعومة
     if (navigator.share) {
       let can = true;
       try { can = !navigator.canShare || navigator.canShare(shareData); } catch (e) { can = false; }
@@ -509,12 +485,10 @@ async function shareTutorialCard(t) {
           return;
         } catch (err) {
           if (err && err.name === "AbortError") return;
-          console.warn("Web Share failed, falling back:", err);
         }
       }
     }
 
-    // 2) Fallback: موبايل → مودال للحفظ بالضغط المطول / لابتوب → تنزيل مباشر
     const isTouch = matchMedia("(pointer: coarse)").matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     if (isTouch) {
       openImageModal(dataUrl);
@@ -525,15 +499,11 @@ async function shareTutorialCard(t) {
       document.body.appendChild(link);
       link.click();
       link.remove();
-      if (typeof showToast === "function") {
-        showToast(lang === "ar" ? "✅ نزلت البطاقة كصورة" : "✅ Card downloaded as image", 3000);
-      }
+      showToast(lang === "ar" ? "✅ نزلت البطاقة كصورة" : "✅ Card downloaded as image", 3000);
     }
   } catch (error) {
     console.error("Could not share tutorial card", error);
-    if (typeof showToast === "function") {
-      showToast(lang === "ar" ? "⚠️ تعذر تجهيز البطاقة" : "⚠️ Could not prepare card", 3500);
-    }
+    showToast(lang === "ar" ? "⚠️ تعذر تجهيز البطاقة" : "⚠️ Could not prepare card", 3500);
   } finally {
     button.disabled = false;
     button.textContent = oldText;
@@ -548,6 +518,7 @@ function initTutorial(t) {
     code.innerHTML = highlightCode(value);
   };
   showCode(t.code);
+
   if (t.asyncDemo && demo) {
     const labels = L(t.demoLabels);
     const loadButton = demo.querySelector("#load-data");
@@ -577,28 +548,21 @@ function initTutorial(t) {
     form.addEventListener("submit", event => {
       event.preventDefault();
       const details = new FormData(form);
-      const name = details.get("name");
-      const age = details.get("age");
-      const city = details.get("city");
-      result.textContent = lang === "ar"
-        ? `${labels.result} ${labels.greeting} ${name}، عمرك ${age} ${labels.years} ${city}.`
-        : `${labels.result} ${labels.greeting} ${name}, ${age} ${labels.years} ${city}.`;
+      result.textContent = `${labels.result} ${labels.greeting} ${details.get("name")}، ${details.get("age")} ${labels.years} ${details.get("city")}.`;
       result.hidden = false;
     });
   }
+
   if (t.id === "theme-toggle" && demo) {
     const card = demo.querySelector("[data-theme-demo]");
     const button = demo.querySelector(".theme-toggle-button");
     const icon = demo.querySelector(".theme-toggle-icon");
     if (card && button) {
       let theme = "dark";
-      try {
-        theme = localStorage.getItem("theme-demo") || "dark";
-      } catch (error) {}
+      try { theme = localStorage.getItem("theme-demo") || "dark"; } catch (error) {}
       const applyDemoTheme = value => {
         card.dataset.themeDemo = value;
-        button.setAttribute("aria-pressed", value === "dark");
-        button.setAttribute("aria-label", value === "dark" ? "Switch to light mode" : "Switch to dark mode");
+        button.setAttribute("aria-pressed", String(value === "dark"));
         if (icon) icon.textContent = value === "dark" ? "☀️" : "🌙";
       };
       applyDemoTheme(theme);
@@ -609,8 +573,9 @@ function initTutorial(t) {
       };
     }
   }
-  if (t.rating) {
-    const card = demo && demo.querySelector("[data-emoji-rating]");
+
+  if (t.rating && demo) {
+    const card = demo.querySelector("[data-emoji-rating]");
     if (card) {
       const emoji = card.querySelector(".emoji-rating-emoji");
       const comment = card.querySelector(".emoji-rating-comment");
@@ -619,12 +584,12 @@ function initTutorial(t) {
         const index = Number(rating.value) - 1;
         emoji.textContent = t.rating.emojis[index];
         comment.textContent = L(t.rating.comments)[index];
-        rating.setAttribute("aria-label", lang === "ar" ? "قيّم تجربتك" : "Rate your experience");
       };
       rating.addEventListener("input", update);
       update();
     }
   }
+
   if (t.controls) {
     const upd = () => {
       let out = t.code;
@@ -639,6 +604,7 @@ function initTutorial(t) {
     t.controls.forEach(c => { $("#c-" + c.id).oninput = upd; });
     upd();
   }
+
   document.querySelectorAll(".qz").forEach(question => question.querySelectorAll(".qb").forEach(button => {
     button.onclick = () => {
       if (question.classList.contains("done")) return;
@@ -653,16 +619,15 @@ function initTutorial(t) {
       }
     };
   }));
+
   $("#copy").onclick = () => copyText(code.dataset.raw || t.code, $("#copy"));
   $("#share-card").onclick = () => shareTutorialCard(t);
   $("#share").onclick = () => {
     if (navigator.share) navigator.share({ title: L(t.title), url: location.href }).catch(() => {});
     else copyText(location.href, $("#share"), T("share"));
   };
-  wireSuggestForm();
 }
 
-/* ===== اقتراح شرح → نسخ + فتح إنستغرام ===== */
 function showToast(html, ms = 4500) {
   let t = document.querySelector(".toast");
   if (!t) {
@@ -678,66 +643,20 @@ function showToast(html, ms = 4500) {
 
 function wireSuggestForm() {
   const f = $("#suggest-form");
-  if (!f) return;
+  if (!f || f.dataset.bound === "1") return;
+  f.dataset.bound = "1";
   f.onsubmit = e => {
     e.preventDefault();
     const idea = (new FormData(f).get("idea") || "").trim();
     if (!idea) return;
-    const btn = f.querySelector("button[type='submit']");
-    if (btn) btn.disabled = true;
-
-    // 1) نسخ متزامن (يشتغل حتى بدون HTTPS وبأغلب المتصفحات)
-    let copied = false;
-    try {
-      const ta = document.createElement("textarea");
-      ta.value = idea;
-      ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
-      document.body.appendChild(ta);
-      ta.focus();
-      ta.select();
-      copied = document.execCommand("copy");
-      ta.remove();
-    } catch (err) {}
-    // + محاولة عبر Clipboard API (أفضل على HTTPS/الموبايل)
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(idea).then(() => { copied = true; }).catch(() => {});
-    }
-
-    // 2) فتح محادثة إنستغرام فوراً (بنفس نقرة المستخدم حتى ما يحجبها المتصفح)
+    copyText(idea, f.querySelector("button[type='submit']"), T("suggest_b"));
     window.open(SITE.dm, "_blank", "noopener");
-
-    // 3) إشعار صغير
     showToast(
       lang === "ar"
-        ? (copied
-            ? "✅ اقتراحك انتسخ! بمحادثة إنستغرام اضغط <b>لصق (Ctrl+V)</b> وبعدين <b>إرسال</b>."
-            : "افتح محادثة إنستغرام، الصق اقتراحك، وبعدين اضغط إرسال.")
-        : (copied
-            ? "✅ Your idea is copied! In the Instagram chat press <b>Paste (Ctrl+V)</b>, then <b>Send</b>."
-            : "Open the Instagram chat, paste your idea, then press Send."),
+        ? "✅ اقتراحك انتسخ! بمحادثة إنستغرام اضغط <b>لصق (Ctrl+V)</b> وبعدين <b>إرسال</b>."
+        : "✅ Your idea is copied! In Instagram chat press <b>Paste (Ctrl+V)</b>, then <b>Send</b>.",
       5500
     );
-
-    // 4) رسالة ثابتة بالفورم + زر "نسخ مرة ثانية" و "فتح إنستغرام"
-    f.innerHTML = `
-      <p class="mu" style="margin:0;font-size:0.88rem;line-height:1.7">
-        ${lang === "ar"
-          ? "✅ اقتراحك انتسخ تلقائياً. بمحادثة إنستغرام اضغط <b>لصق / Ctrl+V</b> وبعدين <b>إرسال</b>."
-          : "✅ Your idea is copied. In the Instagram chat press <b>Paste / Ctrl+V</b>, then <b>Send</b>."}
-      </p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
-        <button type="button" class="btn" id="re-copy">${lang === "ar" ? "نسخ مرة ثانية" : "Copy again"}</button>
-        <a class="btn ghost" href="${SITE.dm}" target="_blank" rel="noopener">${lang === "ar" ? "فتح إنستغرام" : "Open Instagram"}</a>
-      </div>
-    `;
-    const reCopy = f.querySelector("#re-copy");
-    if (reCopy) reCopy.onclick = () => {
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(idea).then(() =>
-          showToast(lang === "ar" ? "✅ تم نسخ الاقتراح مرة ثانية" : "✅ Copied again", 3000)
-        ).catch(() => {});
-      }
-    };
   };
 }
 
@@ -765,7 +684,7 @@ function initDailyQuiz() {
   });
 }
 
-let nameT, nameStart, nameFrame;
+let nameT, nameStart, nameFrame, nameResizeBound = false;
 function initName() {
   clearInterval(nameT);
   clearTimeout(nameStart);
@@ -773,15 +692,19 @@ function initName() {
   const h = $(".nm");
   if (!h) return;
   const chars = [...h.querySelectorAll(".ch")], box = h.querySelector(".nm-box");
-
   const metrics = () => {
-    const nr = h.getBoundingClientRect();
-    h.style.setProperty("--tw", nr.width + "px");
-    chars.forEach(c => c.style.setProperty("--x", c.getBoundingClientRect().left - nr.left + "px"));
+    const el = $(".nm");
+    if (!el) return;
+    const nr = el.getBoundingClientRect();
+    el.style.setProperty("--tw", nr.width + "px");
+    el.querySelectorAll(".ch").forEach(c => c.style.setProperty("--x", c.getBoundingClientRect().left - nr.left + "px"));
   };
   metrics();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(metrics);
-  addEventListener("resize", metrics);
+  if (!nameResizeBound) {
+    addEventListener("resize", metrics);
+    nameResizeBound = true;
+  }
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   let busy = false;
   const place = i => {
@@ -836,7 +759,6 @@ function initName() {
   });
 }
 
-// بحث وفلترة الشروحات
 function initLearn() {
   const qi = $("#q");
   if (!qi) return;
@@ -849,7 +771,6 @@ function initLearn() {
   });
 }
 
-// ظهور العناصر واحد ورا التاني (بيشتغل لما العنصر يدخل الشاشة)
 const io = new IntersectionObserver(es => {
   es.filter(e => e.isIntersecting).forEach(e => {
     e.target.classList.add("in");
@@ -870,7 +791,6 @@ function reveal() {
   });
 }
 
-// شريط تقدم القراءة بصفحات الشروحات
 const prog = document.createElement("div");
 prog.id = "prog";
 document.body.appendChild(prog);
@@ -895,8 +815,7 @@ app.addEventListener("click", e => {
 
 function render() {
   const [requestedPage, id] = (location.hash.slice(1) || "home").split("/");
-  if (requestedPage === "admin") history.replaceState(null, "", `${location.pathname}${location.search}#home`);
-  const p = requestedPage === "admin" ? "home" : requestedPage;
+  const p = requestedPage;
   const t = p === "learn" && TUTORIALS.find(x => x.id === id);
   document.title = t ? `${L(t.title)} | Mohamed Adel` : "Mohamed Adel | Front-end Developer";
   app.innerHTML = t ? tutorial(t) : (views[p] || views.home)();
@@ -908,15 +827,14 @@ function render() {
   if (p === "home") loadVisitorCount();
   initLearn();
   initName();
+  wireSuggestForm();
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.hash === "#" + p));
   $("#nav").classList.remove("open");
   $("#menu").setAttribute("aria-expanded", "false");
   scrollTo(0, 0);
   initCar();
-  wireSuggestForm();
 }
 
-// انتقال زجاجي بين الصفحات: تغبيش ثم إظهار الصفحة الجديدة
 const veil = $("#veil") || document.body.appendChild(Object.assign(document.createElement("div"), { id: "veil" }));
 $("#nav").classList.add("glass");
 let vt;
@@ -933,8 +851,7 @@ function track() {
 }
 
 function initStats() {
-  if (!SITE.stats) return;
-  if (location.hostname === "localhost" || location.hostname === "127.0.0.1") return;
+  if (!SITE.stats || location.hostname === "localhost" || location.hostname === "127.0.0.1") return;
   if (!document.querySelector("script[data-goatcounter]")) {
     const script = document.createElement("script");
     script.async = true;
@@ -959,9 +876,7 @@ function animateVisitorCount(element, target) {
     if (!element.isConnected) return;
     if (start === undefined) start = now;
     const progress = Math.min((now - start) / duration, 1);
-    const eased = progress < 0.5
-      ? 4 * progress * progress * progress
-      : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+    const eased = progress < 0.5 ? 4 * progress * progress * progress : 1 - Math.pow(-2 * progress + 2, 3) / 2;
     element.textContent = format.format(Math.round(target * eased));
     if (progress < 1) requestAnimationFrame(frame);
   };
@@ -976,11 +891,8 @@ async function loadVisitorCount() {
     const response = await fetch(`https://${SITE.stats}.goatcounter.com/counter/TOTAL.json`);
     if (!response.ok) throw new Error(`GoatCounter returned ${response.status}`);
     const data = await response.json();
-    const digits = String(data.count).replace(/[٠-٩]/g, digit => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
-      .replace(/[۰-۹]/g, digit => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
-      .replace(/\D/g, "");
-    const count = Number(digits);
-    if (!digits || !Number.isSafeInteger(count)) throw new Error("GoatCounter returned an invalid total");
+    const count = Number(String(data.count).replace(/\D/g, ""));
+    if (!Number.isSafeInteger(count)) throw new Error("Invalid total");
     await splashReady;
     if (!counter.isConnected) return;
     animateVisitorCount(counter, count);
@@ -988,7 +900,6 @@ async function loadVisitorCount() {
   } catch (error) {
     if (!counter.isConnected) return;
     status.textContent = T("visitor_count_error");
-    console.error("Could not load the GoatCounter visitor count.", error);
   }
 }
 
@@ -1017,7 +928,7 @@ $("#lang").onclick = () => {
 };
 $("#menu").onclick = () => {
   const open = $("#nav").classList.toggle("open");
-  $("#menu").setAttribute("aria-expanded", open);
+  $("#menu").setAttribute("aria-expanded", String(open));
 };
 document.addEventListener("click", event => {
   const nav = $("#nav"), menu = $("#menu");
@@ -1053,6 +964,7 @@ $("#nav").onclick = async e => {
   $("#nav").classList.remove("open");
   $("#menu").setAttribute("aria-expanded", "false");
 };
+
 function initCar() {
   document.querySelectorAll(".car").forEach(car => {
     const sw = car.querySelector(".swipe"), cards = [...sw.children];
@@ -1077,7 +989,6 @@ function initCar() {
   });
 }
 
-// عرض صورة المشروع بحجم كبير
 const lb = document.createElement("div");
 lb.className = "lb";
 lb.innerHTML = '<button class="glass" aria-label="close">✕</button><img alt="">';
@@ -1138,6 +1049,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")
     .then(registration => registration.update())
     .catch(error => console.error("Service worker update failed", error));
 }
+
 function initSplash() {
   let seen = false;
   try { seen = sessionStorage.getItem("ma-splash") === "1"; } catch (error) {}
@@ -1153,6 +1065,7 @@ function initSplash() {
     setTimeout(() => { splash.remove(); resolve(); }, 420);
   });
 }
+
 initSplash();
 initStats();
 setLang(lang);
