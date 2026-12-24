@@ -46,7 +46,8 @@ function highlightCode(source) {
 
 const card = p => `
 <article class="card proj">
-  <img src="${p.img}" alt="${p.title}" loading="lazy" decoding="async"${p.fit ? ` style="object-fit:${p.fit};object-position:center"` : ""}>
+  <img src="${p.img}" alt="${L(p.desc).slice(0, 90)}"
+        loading="lazy" decoding="async"${p.fit ? ` style="object-fit:${p.fit};object-position:center"` : ""}>
   <div class="pb">
     <h3>${p.title}</h3>
     <p>${L(p.desc)}</p>
@@ -67,7 +68,17 @@ const swipe = () => `
 </div>
 <p class="hint">${T("hint")}</p>`;
 
-const suggest = () => `<div class="card sg glass"><b>${T("suggest_t")}</b><small>${T("suggest_s")}</small><a class="btn" href="${SITE.dm}" target="_blank" rel="noopener">${T("suggest_b")}</a></div>`;
+const suggest = () => `<div class="card sg glass">
+  <b>${T("suggest_t")}</b>
+  <small>${T("suggest_s")}</small>
+  <form id="suggest-form" style="display:grid;gap:8px;margin-top:10px;width:100%">
+    <input name="idea" required
+      placeholder="${lang === 'ar' ? 'شو بدك تتعلم؟' : 'What do you want to learn?'}"
+      class="search glass" style="margin:0">
+    <button class="btn" type="submit" style="justify-self:start">${T("suggest_b")}</button>
+  </form>
+</div>`;
+
 const mediaLinks = (t, className = "btn") =>
   `${t.reel ? `<a class="${className}" href="${t.reel}" target="_blank" rel="noopener">${T("reel")}</a>` : ""}${t.post ? `<a class="${className}" href="${t.post}" target="_blank" rel="noopener">${T("post")}</a>` : ""}`;
 const ACC = [["sage", "#9bbfa9"], ["gold", "#d8c39a"], ["blue", "#8fb4de"], ["orange", "#f0a35e"]];
@@ -477,6 +488,7 @@ async function shareTutorialCard(t) {
 }
 
 function initTutorial(t) {
+  document.title = `${L(t.title)} | Mohamed Adel`;
   const demo = $(".demo"), code = $("#code");
   const showCode = value => {
     code.dataset.raw = value;
@@ -593,6 +605,86 @@ function initTutorial(t) {
   $("#share").onclick = () => {
     if (navigator.share) navigator.share({ title: L(t.title), url: location.href }).catch(() => {});
     else copyText(location.href, $("#share"), T("share"));
+  };
+  wireSuggestForm();
+}
+
+/* ===== اقتراح شرح → نسخ + فتح إنستغرام ===== */
+function showToast(html, ms = 4500) {
+  let t = document.querySelector(".toast");
+  if (!t) {
+    t = document.createElement("div");
+    t.className = "toast glass";
+    document.body.appendChild(t);
+  }
+  t.innerHTML = html;
+  t.classList.add("show");
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove("show"), ms);
+}
+
+function wireSuggestForm() {
+  const f = $("#suggest-form");
+  if (!f) return;
+  f.onsubmit = e => {
+    e.preventDefault();
+    const idea = (new FormData(f).get("idea") || "").trim();
+    if (!idea) return;
+    const btn = f.querySelector("button[type='submit']");
+    if (btn) btn.disabled = true;
+
+    // 1) نسخ متزامن (يشتغل حتى بدون HTTPS وبأغلب المتصفحات)
+    let copied = false;
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = idea;
+      ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      copied = document.execCommand("copy");
+      ta.remove();
+    } catch (err) {}
+    // + محاولة عبر Clipboard API (أفضل على HTTPS/الموبايل)
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(idea).then(() => { copied = true; }).catch(() => {});
+    }
+
+    // 2) فتح محادثة إنستغرام فوراً (بنفس نقرة المستخدم حتى ما يحجبها المتصفح)
+    window.open(SITE.dm, "_blank", "noopener");
+
+    // 3) إشعار صغير
+    showToast(
+      lang === "ar"
+        ? (copied
+            ? "✅ اقتراحك انتسخ! بمحادثة إنستغرام اضغط <b>لصق (Ctrl+V)</b> وبعدين <b>إرسال</b>."
+            : "افتح محادثة إنستغرام، الصق اقتراحك، وبعدين اضغط إرسال.")
+        : (copied
+            ? "✅ Your idea is copied! In the Instagram chat press <b>Paste (Ctrl+V)</b>, then <b>Send</b>."
+            : "Open the Instagram chat, paste your idea, then press Send."),
+      5500
+    );
+
+    // 4) رسالة ثابتة بالفورم + زر "نسخ مرة ثانية" و "فتح إنستغرام"
+    f.innerHTML = `
+      <p class="mu" style="margin:0;font-size:0.88rem;line-height:1.7">
+        ${lang === "ar"
+          ? "✅ اقتراحك انتسخ تلقائياً. بمحادثة إنستغرام اضغط <b>لصق / Ctrl+V</b> وبعدين <b>إرسال</b>."
+          : "✅ Your idea is copied. In the Instagram chat press <b>Paste / Ctrl+V</b>, then <b>Send</b>."}
+      </p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+        <button type="button" class="btn" id="re-copy">${lang === "ar" ? "نسخ مرة ثانية" : "Copy again"}</button>
+        <a class="btn ghost" href="${SITE.dm}" target="_blank" rel="noopener">${lang === "ar" ? "فتح إنستغرام" : "Open Instagram"}</a>
+      </div>
+    `;
+    const reCopy = f.querySelector("#re-copy");
+    if (reCopy) reCopy.onclick = () => {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(idea).then(() =>
+          showToast(lang === "ar" ? "✅ تم نسخ الاقتراح مرة ثانية" : "✅ Copied again", 3000)
+        ).catch(() => {});
+      }
+    };
   };
 }
 
@@ -753,6 +845,7 @@ function render() {
   if (requestedPage === "admin") history.replaceState(null, "", `${location.pathname}${location.search}#home`);
   const p = requestedPage === "admin" ? "home" : requestedPage;
   const t = p === "learn" && TUTORIALS.find(x => x.id === id);
+  document.title = t ? `${L(t.title)} | Mohamed Adel` : "Mohamed Adel | Front-end Developer";
   app.innerHTML = t ? tutorial(t) : (views[p] || views.home)();
   reveal();
   prog.style.opacity = t ? 1 : 0;
@@ -764,12 +857,13 @@ function render() {
   initName();
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.hash === "#" + p));
   $("#nav").classList.remove("open");
+  $("#menu").setAttribute("aria-expanded", "false");
   scrollTo(0, 0);
   initCar();
+  wireSuggestForm();
 }
 
 // انتقال زجاجي بين الصفحات: تغبيش ثم إظهار الصفحة الجديدة
-// حتى لو index.html قديم: بننشئ طبقة التغبيش ونضيف كلاس الزجاج للمنيو تلقائياً
 const veil = $("#veil") || document.body.appendChild(Object.assign(document.createElement("div"), { id: "veil" }));
 $("#nav").classList.add("glass");
 let vt;
@@ -868,11 +962,15 @@ $("#lang").onclick = () => {
   try { localStorage.setItem("lang", l); } catch (e) {}
   render();
 };
-$("#menu").onclick = () => $("#nav").classList.toggle("open");
+$("#menu").onclick = () => {
+  const open = $("#nav").classList.toggle("open");
+  $("#menu").setAttribute("aria-expanded", open);
+};
 document.addEventListener("click", event => {
   const nav = $("#nav"), menu = $("#menu");
   if (nav.classList.contains("open") && !nav.contains(event.target) && !menu.contains(event.target)) {
     nav.classList.remove("open");
+    menu.setAttribute("aria-expanded", "false");
   }
 });
 $("#nav").onclick = async e => {
@@ -900,6 +998,7 @@ $("#nav").onclick = async e => {
     return;
   }
   $("#nav").classList.remove("open");
+  $("#menu").setAttribute("aria-expanded", "false");
 };
 function initCar() {
   document.querySelectorAll(".car").forEach(car => {
@@ -940,7 +1039,6 @@ app.addEventListener("click", e => {
   document.body.style.overflow = "hidden";
 });
 lb.onclick = closeLb;
-
 
 const pv = document.createElement("div");
 pv.className = "pv";

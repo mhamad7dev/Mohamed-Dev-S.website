@@ -1,5 +1,5 @@
-// خدمة العمل بدون إنترنت: بتخدم الملفات المحفوظة فوراً وبتجيب الغير محفوظة من الشبكة.
-const V = "ma-v44";
+// خدمة العمل بدون إنترنت: stale-while-revalidate للملفات الثابتة.
+const V = "ma-v45";
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => c.addAll([
     "./",
@@ -20,15 +20,11 @@ self.addEventListener("fetch", e => {
   const url = new URL(r.url);
   if (r.method !== "GET" || url.origin !== location.origin) return;
   e.respondWith(caches.open(V).then(async cache => {
-    try {
-      const response = await fetch(r, { cache: "no-cache" });
-      if (response.ok) await cache.put(r, response.clone());
-      return response;
-    } catch (error) {
-      const fallback = await cache.match(r, { ignoreSearch: true })
-        || (r.mode === "navigate" ? await cache.match("index.html") : null);
-      if (fallback) return fallback;
-      throw error;
-    }
+    const cached = await cache.match(r, { ignoreSearch: true });
+    const network = fetch(r).then(res => {
+      if (res.ok) cache.put(r, res.clone());
+      return res;
+    }).catch(() => null);
+    return cached || (await network) || (r.mode === "navigate" ? await cache.match("index.html") : Response.error());
   }));
 });

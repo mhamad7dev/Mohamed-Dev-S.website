@@ -543,8 +543,8 @@ update();
   {
     id: "async-await-data",
     cat: "JavaScript",
-    isNew: true,
-    latest: true,
+    isNew: false,
+    latest: false,
     post: "",
     reel: "https://www.instagram.com/reel/DhITGmAN6YW/?dmpr=czAwbXp2bHUwczgz",
     asyncDemo: true,
@@ -700,8 +700,88 @@ form.addEventListener("submit", event => {
   result.textContent = \`أهلًا \${details.get("name")}، عمرك \${details.get("age")} سنة ومن \${details.get("city")}.\`;
 });
 </script>`
-  },
+  }
 ];
+
+(function () {
+  const qc = c => '<code class="qc">' + c.replace(/</g, "&lt;").replace(/>/g, "&gt;") + '</code>';
+  TUTORIALS.push({
+    id: "event-loop",
+    cat: "JavaScript", isNew: true, reel: "",
+    title: { ar: "ليش setTimeout(0) بيطلع آخر شي؟ (Event Loop)", en: "Why does setTimeout(0) run last? (The Event Loop)" },
+    desc: { ar: "شرح عملي مبسّط: Call Stack وMicrotasks وTask Queue", en: "A simple practical guide: Call Stack, Microtasks and the Task Queue" },
+    demo: `
+<div class="demo el-demo" style="height:auto;display:block;padding:18px;background:#101a17">
+
+  <div class="el-section">
+    <h4 class="el-h">🔍 مثال 1 — شو رح يطبع؟</h4>
+    <div class="el-code"><span class="el-l"><i>1</i>console.log("1");</span><span class="el-l"><i>2</i>setTimeout(() =&gt; console.log("2"), 0);</span><span class="el-l"><i>3</i>Promise.resolve().then(() =&gt; console.log("3"));</span><span class="el-l"><i>4</i>console.log("4");</span></div>
+    <div class="el-result">
+      <span class="el-badge">الناتج</span>
+      <span class="el-out-val">1 &nbsp;→&nbsp; 4 &nbsp;→&nbsp; 3 &nbsp;→&nbsp; 2</span>
+    </div>
+    <p class="el-note">ليش؟ الكود العادي (1, 4) بيشتغل أول. بعدين Promise (3) لأنو أولويتو أعلى. وأخيراً setTimeout (2) حتى لو الوقت 0.</p>
+  </div>
+
+  <div class="el-section">
+    <h4 class="el-h">⚖️ مقارنة سريعة</h4>
+    <table class="el-table">
+      <thead><tr><th>الكود</th><th>متى يشتغل؟</th><th>الأولوية</th></tr></thead>
+      <tbody>
+        <tr><td>${qc('console.log()')}</td><td>فوراً</td><td>🔴 أعلى</td></tr>
+        <tr><td>${qc('Promise.then()')}</td><td>بعد الكود العادي</td><td>🟡 Microtask</td></tr>
+        <tr><td>${qc('setTimeout(fn, 0)')}</td><td>بعد كل شي</td><td>🟢 Task</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="el-section">
+    <h4 class="el-h">🍔 مثال من الحياة اليومية</h4>
+    <div class="el-life">
+      <p><b>تخيّل مطعم:</b> إنت واقف بالطابور (الكود العادي). بتطلب همبرغر (setTimeout) — الطلب بيروح للمطبخ (Web APIs) وبيرجع بعدين. بس قبل ما يرجع، في ناس واقفين بالطابور وبياخدوا دورهم (Promise).</p>
+      <p>ليش الهمبرغر ما بيجي فوراً حتى لو قلت "بسرعة" (0ms)؟ لأنو المطبخ لازم يخلص، والطابور لازم يمشي.</p>
+    </div>
+  </div>
+
+  <div class="el-section">
+    <h4 class="el-h">💡 الخلاصة</h4>
+    <ul class="el-list">
+      <li><b>الكود العادي</b> (console.log) → بيشتغل فوراً على Call Stack</li>
+      <li><b>Promise</b> → أولويتو عالية (Microtasks)، بيشتغل بعد الكود العادي</li>
+      <li><b>setTimeout</b> → بيروح لـ Web APIs وبعدين Task Queue، وبيستنى الكل يخلص</li>
+    </ul>
+  </div>
+
+</div>`,
+    img: "",
+    steps: {
+      ar: [
+        "جافاسكريبت بتعمل شغلة وحدة بالمرة، والمكان اللي بتنفّذ فيه الكود اسمو Call Stack.",
+        "المؤقتات (setTimeout) والطلبات بتطلع برّا الصفحة لـ Web APIs وبتستنى هناك، حتى لو الوقت 0.",
+        "لما تخلص، دالتها ما بترجع فوراً: بتنحط بطابور وبتستنى دورها.",
+        "في طابورين: Microtasks (للـ Promise و await) وTask Queue (للمؤقتات). الـ Microtasks دايماً أولوية.",
+        "الـ Event Loop بيتفقّد: إذا الـ Stack فاضي، بينفّذ كل الـ Microtasks وبعدين مهمة وحدة من Task Queue.",
+        "عشان هيك الترتيب: الكود العادي، بعدين Promise، وبعدين setTimeout."
+      ],
+      en: [
+        "JavaScript does one thing at a time, and the place where it runs your code is called the Call Stack.",
+        "Timers (setTimeout) and requests go outside the page to Web APIs and wait there, even with 0 ms.",
+        "When they finish, their callbacks do not come back immediately: they join a queue and wait for their turn.",
+        "There are two queues: Microtasks (for Promise and await) and the Task Queue (for timers). Microtasks always win.",
+        "The Event Loop checks: if the Stack is empty, it runs all Microtasks, then one task from the Task Queue.",
+        "That is why the order is: regular code, then Promises, then setTimeout."
+      ]
+    },
+    quiz: [
+      { q: { ar: "شو رح يطبع هالكود؟" + qc('console.log("A");\nsetTimeout(() => console.log("B"), 0);\nconsole.log("C");'), en: "What will this code print?" + qc('console.log("A");\nsetTimeout(() => console.log("B"), 0);\nconsole.log("C");') }, o: ["A B C", "A C B", "B A C"], a: 1 },
+      { q: { ar: "شو بيطبع أول؟" + qc('Promise.resolve().then(() => console.log("P"));\nsetTimeout(() => console.log("T"), 0);'), en: "Which one prints first?" + qc('Promise.resolve().then(() => console.log("P"));\nsetTimeout(() => console.log("T"), 0);') }, o: { ar: ["بيطبعوا مع بعض", "T أول، لأنو الوقت 0", "P أول، لأنو الـ Microtasks أولوية"], en: ["They print together", "T first, because the time is 0", "P first, because Microtasks have priority"] }, a: 2 },
+      { q: { ar: "ليش setTimeout(fn, 0) ما بيشتغل فوراً؟", en: "Why does setTimeout(fn, 0) not run immediately?" }, o: { ar: ["لأنو دالتو بتنحط بطابور وبتستنى يفضى الـ Stack", "لأنو الإنترنت بطيء", "لأنو الدالة غلط"], en: ["Its callback joins a queue and waits for the Stack to be empty", "Because the internet is slow", "Because the function is wrong"] }, a: 0 },
+      { q: { ar: "أي واحد بيجمّد الصفحة كلها؟", en: "Which one freezes the whole page?" }, o: ["await fetch(url)", "while (true) {}", "setTimeout(fn, 1000)"], a: 1 },
+      { q: { ar: "تحدّي أخير: شو الترتيب؟" + qc('console.log(1);\nsetTimeout(() => console.log(2), 0);\nPromise.resolve().then(() => console.log(3));\nsetTimeout(() => console.log(4), 0);\nconsole.log(5);'), en: "Final challenge: what is the order?" + qc('console.log(1);\nsetTimeout(() => console.log(2), 0);\nPromise.resolve().then(() => console.log(3));\nsetTimeout(() => console.log(4), 0);\nconsole.log(5);') }, o: ["1 5 3 2 4", "1 2 3 4 5", "1 5 2 4 3"], a: 0 }
+    ],
+    code: ['console.log("1");', 'setTimeout(() => console.log("2"), 0);', 'Promise.resolve().then(() => console.log("3"));', 'console.log("4");', '', '// Output: 1, 4, 3, 2'].join("\n")
+  });
+})();
 
 const ROADMAP = [
   { cat: "HTML", time: { ar: "أسبوعين", en: "2 weeks" },

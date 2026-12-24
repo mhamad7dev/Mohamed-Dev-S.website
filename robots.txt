@@ -1,0 +1,8 @@
+# robots.txt — يخبر محركات البحث شو مسموحلها تزور
+# الفائدة: السماح لفهرسة الموقع + الإشارة لملف sitemap
+
+User-agent: *
+Allow: /
+
+# رابط خريطة الموقع
+Sitemap: https://mhamad7dev.github.io/Mhamad-Dev-S.website/sitemap.xml

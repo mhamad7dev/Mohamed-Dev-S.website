@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- sitemap.xml — قائمة روابط صفحات الموقع لمحركات البحث -->
+<!-- الفائدة: تساعد جوجل يكتشف الصفحات أسرع + يعرف أولوياتها -->
+
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+
+  <!-- الصفحة الرئيسية (أهم صفحة) -->
+  <url>
+    <loc>https://mhamad7dev.github.io/Mhamad-Dev-S.website/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+
+  <!-- صفحة المشاريع -->
+  <url>
+    <loc>https://mhamad7dev.github.io/Mhamad-Dev-S.website/#projects</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- صفحة الشروحات -->
+  <url>
+    <loc>https://mhamad7dev.github.io/Mhamad-Dev-S.website/#learn</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- اختبار اليوم -->
+  <url>
+    <loc>https://mhamad7dev.github.io/Mhamad-Dev-S.website/#daily</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <!-- خارطة الطريق -->
+  <url>
+    <loc>https://mhamad7dev.github.io/Mhamad-Dev-S.website/#roadmap</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <!-- صفحة التواصل -->
+  <url>
+    <loc>https://mhamad7dev.github.io/Mhamad-Dev-S.website/#contact</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+
+</urlset>
