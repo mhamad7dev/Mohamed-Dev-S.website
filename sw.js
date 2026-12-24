@@ -1,5 +1,5 @@
 // خدمة العمل بدون إنترنت: stale-while-revalidate للملفات الثابتة.
-const V = "ma-v45";
+const V = "ma-v46";
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => c.addAll([
     "./",

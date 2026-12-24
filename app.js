@@ -268,7 +268,7 @@ const tutorial = t => `
   <h2>${L(t.title)}</h2>
   <p class="mu">${L(t.desc)}</p>
   <div class="acts">${mediaLinks(t)}<button class="btn ghost" id="share">${T("share")}</button><button class="btn ghost" id="share-card">${T("share_card")}</button></div>
-  ${t.asyncDemo ? asyncAwaitDemo(t) : t.demo || ""}
+  ${t.asyncDemo ? asyncAwaitDemo(t) : (L(t.demo) || "")}
   ${t.controls ? `<div class="play glass"><b>${T("try")}</b>${t.controls.map(c => `<label><span>${L(c.label)}</span><input type="range" id="c-${c.id}" min="${c.min}" max="${c.max}" value="${c.value}"><output id="v-${c.id}"></output></label>`).join("")}</div>` : ""}
   ${t.img ? `<img class="tut-img" src="${t.img}" alt="${L(t.title)}" loading="lazy" decoding="async">` : ""}
   <ol>${L(t.steps).map(s => `<li>${s}</li>`).join("")}</ol>
@@ -1072,7 +1072,8 @@ addEventListener("beforeinstallprompt", event => {
 addEventListener("appinstalled", () => {
   deferredInstallPrompt = null;
 });
-if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")
+    && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
   const hadController = Boolean(navigator.serviceWorker.controller);
   let refreshing = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {

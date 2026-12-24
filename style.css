@@ -1989,3 +1989,35 @@ nav.open a:nth-child(6) {
   transform: translate(-50%, 0);
   opacity: 1;
 }
+/* إصلاح أسطر الكود جوّا el-code وعدم تكسرها بشكل غريب */
+.el-code {
+  overflow-x: auto;
+}
+.el-l {
+  align-items: flex-start;
+  white-space: pre;
+}
+.el-l i {
+  margin-top: 0.15em;
+}
+
+/* إصلاح كود الأسئلة .qc عالموبايل */
+.qc {
+  display: block;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(155, 191, 169, 0.14);
+  border: 1px solid rgba(155, 191, 169, 0.25);
+  color: var(--ac);
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 0.8rem;
+  direction: ltr;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.6;
+  max-width: 100%;
+  overflow-x: hidden;
+}
