@@ -583,3 +583,46 @@ html[dir="ltr"] .tnav.prev small::before { content: "← "; }
   .rv.in { animation: none; }
   ::view-transition-new(root) { animation: none; }
 }
+
+/* منع أي تمدد أفقي داخل شرح Event Loop على الموبايل */
+.demo.el-demo,
+.el-section {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.el-code {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.el-l {
+  min-width: max-content;
+}
+
+.el-result {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.el-table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.el-table thead,
+.el-table tbody,
+.el-table tr {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+}
+
+.el-table td:first-child {
+  white-space: nowrap;
+}

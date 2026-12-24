@@ -222,7 +222,7 @@ const TUTORIALS = [
       ar: ["أنشئ زر وضع داكن/فاتح وأعطه معرفاً مثل theme-toggle.", "قرأ الاختيار المحفوظ من localStorage عند تحميل الصفحة.", "استعمل data-theme على عنصر root لتبديل متغيرات CSS.", "عند الضغط، بدّل الثيم واحفظ القيمة الجديدة في localStorage."],
       en: ["Create a dark/light mode button with an ID such as theme-toggle.", "Read the saved preference from localStorage on load.", "Use data-theme on root to switch CSS variables.", "On click, toggle the theme and save it to localStorage."]
     },
-    code: `<div class="theme-card">\n  <button id="themeToggle" class="theme-btn" aria-label="تبديل الوضع">☀️</button>\n</div>`
+    code: '<div class="theme-card">\n  <button id="themeToggle" class="theme-btn" aria-label="تبديل الوضع">☀️</button>\n</div>'
   },
   {
     id: "emoji-rating",
@@ -240,7 +240,7 @@ const TUTORIALS = [
       ar: ["أنشئ بطاقة للتقييم مع مكان للإيموجي والتعليق.", "أضف input من النوع range بقيم من 1 إلى 5.", "حدّث الإيموجي والتعليق مع حدث input."],
       en: ["Create a rating card with emoji and comment slots.", "Add a range input from 1 to 5.", "Update emoji and comment on the input event."]
     },
-    code: `const rating = document.querySelector(".emoji-rating-input");\nrating.addEventListener("input", () => console.log(rating.value));`
+    code: 'const rating = document.querySelector(".emoji-rating-input");\nrating.addEventListener("input", () => console.log(rating.value));'
   },
   {
     id: "grayscale-hover-gallery",
@@ -254,7 +254,7 @@ const TUTORIALS = [
       ar: ["استخدم CSS Grid بأربعة أعمدة.", "ابدأ بـ filter: grayscale(100%).", "أزل التدرّج الرمادي وكبّر الصورة عند hover أو focus."],
       en: ["Use CSS Grid with four columns.", "Start with filter: grayscale(100%).", "Remove grayscale and scale on hover or focus."]
     },
-    code: `.hover-gallery img {\n  filter: grayscale(100%);\n  transition: filter 0.4s ease, transform 0.4s ease;\n}\n.hover-gallery img:hover, .hover-gallery img:focus {\n  filter: grayscale(0%);\n  transform: scale(1.2);\n}`
+    code: ".hover-gallery img {\n  filter: grayscale(100%);\n  transition: filter 0.4s ease, transform 0.4s ease;\n}\n.hover-gallery img:hover, .hover-gallery img:focus {\n  filter: grayscale(0%);\n  transform: scale(1.2);\n}"
   },
   {
     id: "async-await-data",
@@ -271,7 +271,7 @@ const TUTORIALS = [
       ar: { badge: "تجربة تفاعلية", title: "حمّل البيانات ثم أدخل معلوماتك", load: "تحميل البيانات", waiting: "اضغط على الزر لبدء التحميل.", loading: "جاري تحميل البيانات...", success: "نجح التحميل! أدخل بياناتك:", error: "تعذر تحميل البيانات. جرّب مرة ثانية.", name: "الاسم", age: "العمر", city: "المدينة", submit: "عرض بياناتي", greeting: "أهلًا", years: "سنة، من", result: "تم استلام بياناتك:" },
       en: { badge: "Interactive demo", title: "Load data, then enter your details", load: "Load data", waiting: "Press the button to start loading.", loading: "Loading data...", success: "Loaded! Enter your details:", error: "Could not load data. Try again.", name: "Name", age: "Age", city: "City", submit: "Show my details", greeting: "Hello", years: "years old, from", result: "Your details were received:" }
     },
-    code: `async function fetchUserData() {\n  try {\n    await new Promise(r => setTimeout(r, 700));\n  } catch (err) {\n    console.error(err);\n  }\n}`
+    code: "async function fetchUserData() {\n  try {\n    await new Promise(r => setTimeout(r, 700));\n  } catch (err) {\n    console.error(err);\n  }\n}"
   },
   {
     id: "event-loop",
@@ -282,39 +282,43 @@ const TUTORIALS = [
       ar: `<div class="demo el-demo" style="height:auto;display:block;padding:18px;background:#101a17">
   <div class="el-section">
     <h4 class="el-h">🔍 مثال 1 — شو رح يطبع؟</h4>
-    <div class="el-code"><span class="el-l"><i>1</i>console.log("1");</span><span class="el-l"><i>2</i>setTimeout(() =&gt; console.log("2"), 0);</span><span class="el-l"><i>3</i>Promise.resolve().then(() =&gt; console.log("3"));</span><span class="el-l"><i>4</i>console.log("4");</span></div>
+    <div class="el-code"><span class="el-l"><i>1</i>console.log("1");</span><span class="el-l"><i>2</i>setTimeout(() =&gt; console.log("2"), 0);</span><span class="el-l"><i>3</i>Promise.resolve().then(() =&gt; log(3));</span><span class="el-l"><i>4</i>console.log("4");</span></div>
     <div class="el-result"><span class="el-badge">الناتج</span><span class="el-out-val">1 → 4 → 3 → 2</span></div>
     <p class="el-note">الكود العادي (1, 4) يشتغل أولاً، ثم Promise (3)، وأخيراً setTimeout (2).</p>
   </div>
   <div class="el-section">
     <h4 class="el-h">⚖️ مقارنة سريعة</h4>
-    <table class="el-table">
-      <thead><tr><th>الكود</th><th>متى يشتغل؟</th><th>الأولوية</th></tr></thead>
-      <tbody>
-        <tr><td>${qc('console.log()')}</td><td>فوراً</td><td>🔴 أعلى</td></tr>
-        <tr><td>${qc('Promise.then()')}</td><td>بعد الكود العادي</td><td>🟡 Microtask</td></tr>
-        <tr><td>${qc('setTimeout(fn, 0)')}</td><td>بعد كل شي</td><td>🟢 Task</td></tr>
-      </tbody>
-    </table>
+    <div class="el-table-wrap">
+      <table class="el-table">
+        <thead><tr><th>الكود</th><th>متى يشتغل؟</th><th>الأولوية</th></tr></thead>
+        <tbody>
+          <tr><td>${qc("console.log()")}</td><td>فوراً</td><td>🔴 أعلى</td></tr>
+          <tr><td>${qc("Promise.then()")}</td><td>بعد الكود العادي</td><td>🟡 Microtask</td></tr>
+          <tr><td>${qc("setTimeout(fn, 0)")}</td><td>بعد كل شي</td><td>🟢 Task</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </div>`,
       en: `<div class="demo el-demo" style="height:auto;display:block;padding:18px;background:#101a17">
   <div class="el-section">
     <h4 class="el-h">🔍 Example 1 — What will it print?</h4>
-    <div class="el-code"><span class="el-l"><i>1</i>console.log("1");</span><span class="el-l"><i>2</i>setTimeout(() =&gt; console.log("2"), 0);</span><span class="el-l"><i>3</i>Promise.resolve().then(() =&gt; console.log("3"));</span><span class="el-l"><i>4</i>console.log("4");</span></div>
+    <div class="el-code"><span class="el-l"><i>1</i>console.log("1");</span><span class="el-l"><i>2</i>setTimeout(() =&gt; console.log("2"), 0);</span><span class="el-l"><i>3</i>Promise.resolve().then(() =&gt; log(3));</span><span class="el-l"><i>4</i>console.log("4");</span></div>
     <div class="el-result"><span class="el-badge">Output</span><span class="el-out-val">1 → 4 → 3 → 2</span></div>
     <p class="el-note">Synchronous code (1, 4) runs first, then Promise (3), then setTimeout (2).</p>
   </div>
   <div class="el-section">
     <h4 class="el-h">⚖️ Quick Comparison</h4>
-    <table class="el-table">
-      <thead><tr><th>Code</th><th>When?</th><th>Priority</th></tr></thead>
-      <tbody>
-        <tr><td>${qc('console.log()')}</td><td>Immediately</td><td>🔴 Highest</td></tr>
-        <tr><td>${qc('Promise.then()')}</td><td>After sync code</td><td>🟡 Microtask</td></tr>
-        <tr><td>${qc('setTimeout(fn, 0)')}</td><td>After microtasks</td><td>🟢 Task</td></tr>
-      </tbody>
-    </table>
+    <div class="el-table-wrap">
+      <table class="el-table">
+        <thead><tr><th>Code</th><th>When?</th><th>Priority</th></tr></thead>
+        <tbody>
+          <tr><td>${qc("console.log()")}</td><td>Immediately</td><td>🔴 Highest</td></tr>
+          <tr><td>${qc("Promise.then()")}</td><td>After sync code</td><td>🟡 Microtask</td></tr>
+          <tr><td>${qc("setTimeout(fn, 0)")}</td><td>After microtasks</td><td>🟢 Task</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </div>`
     },
