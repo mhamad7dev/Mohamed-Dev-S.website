@@ -472,33 +472,42 @@ async function shareTutorialCard(t) {
     ctx.direction = "ltr";
     ctx.fillText("mhamad7dev.github.io/Mhamad-Dev-S.website", 540, 1690);
 
-    const dataUrl = canvas.toDataURL("image/png");
-    const file = dataURLtoFile(dataUrl, `ma-${t.id}.png`);
-    const shareData = { files: [file], title: L(t.title), text: `${L(t.title)}\n${location.href}` };
+const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+    if (!blob) throw new Error("Blob failed");
+    const blobUrl = URL.createObjectURL(blob);
+    const file = new File([blob], `ma-${t.id}.png`, { type: "image/png" });
 
+    // 1) محاولة مشاركة الصورة مباشرة للستوري (بدون text إضافي قد يربك بعض التطبيقات)
     if (navigator.share) {
-      let can = true;
-      try { can = !navigator.canShare || navigator.canShare(shareData); } catch (e) { can = false; }
-      if (can) {
+      const fileOnly = { files: [file] };
+      let canShareFile = false;
+      try { canShareFile = Boolean(navigator.canShare && navigator.canShare(fileOnly)); } catch (e) {}
+      if (canShareFile) {
         try {
-          await navigator.share(shareData);
+          await navigator.share(fileOnly);
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
           return;
         } catch (err) {
-          if (err && err.name === "AbortError") return;
+          if (err && err.name === "AbortError") {
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+            return;
+          }
         }
       }
     }
 
+    // 2) Fallback: مودال فيه زر مشاركة + تحميل عبر blobUrl (للموبايل/إنستغرام)
     const isTouch = matchMedia("(pointer: coarse)").matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     if (isTouch) {
-      openImageModal(dataUrl);
+      openImageModal(blobUrl, file);
     } else {
       const link = document.createElement("a");
-      link.href = dataUrl;
+      link.href = blobUrl;
       link.download = `ma-${t.id}.png`;
       document.body.appendChild(link);
       link.click();
       link.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
       showToast(lang === "ar" ? "✅ نزلت البطاقة كصورة" : "✅ Card downloaded as image", 3000);
     }
   } catch (error) {
